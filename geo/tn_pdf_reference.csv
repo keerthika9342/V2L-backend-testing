@@ -1,0 +1,460 @@
+district,revenue_division,taluk,village
+Ariyalur,Ariyalur,Ariyalur,
+Ariyalur,Udayarpalayam,Udayarpalayam,
+Ariyalur,Udayarpalayam,Andimadam,
+Ariyalur,Udayarpalayam,Sendurai,
+Chengalpattu,Tambaram,Pallavaram,
+Chengalpattu,Tambaram,Tambaram,
+Chengalpattu,Tambaram,Vandalur,
+Chengalpattu,Chengalpattu,Chengalpattu,
+Chengalpattu,Chengalpattu,Thiruporur,
+Chengalpattu,Chengalpattu,Tirukkalukundram,
+Chengalpattu,Madhuranthakam,Madhuranthakam,
+Chengalpattu,Madhuranthakam,Cheyyur,
+Chennai,Chennai North,Tondiarpet,
+Chennai,Chennai North,Tondiarpet,Tondiarpet Part I
+Chennai,Chennai North,Tondiarpet,Tondiarpet Part II
+Chennai,Chennai North,Tondiarpet,Tondiarpet Part III
+Chennai,Chennai North,Tondiarpet,Tondiarpet Part IV
+Chennai,Chennai North,Tiruvotriyur,
+Chennai,Chennai North,Tiruvotriyur,Kathivakkam
+Chennai,Chennai North,Tiruvotriyur,Tiruvotriyur-1
+Chennai,Chennai North,Tiruvotriyur,Tiruvotriyur-2
+Chennai,Chennai North,Tiruvotriyur,Ernavoor
+Chennai,Chennai North,Tiruvotriyur,Edayanchavadi-I
+Chennai,Chennai North,Tiruvotriyur,Edayanchavadi-II
+Chennai,Chennai North,Tiruvotriyur,Theyambakkam
+Chennai,Chennai North,Tiruvotriyur,Aamullaivayal
+Chennai,Chennai North,Tiruvotriyur,Vaikkadu
+Chennai,Chennai North,Tiruvotriyur,Manali
+Chennai,Chennai North,Tiruvotriyur,Sadayankuppam
+Chennai,Chennai North,Tiruvotriyur,Chinna Sekkadu
+Chennai,Chennai North,Tiruvotriyur,Kadapakkam
+Chennai,Chennai North,Tiruvotriyur,Ariyalur
+Chennai,Chennai North,Tiruvotriyur,Sathangadu
+Chennai,Chennai North,Tiruvotriyur,Elandancherry
+Chennai,Chennai North,Perambur,
+Chennai,Chennai North,Perambur,Jambuli
+Chennai,Chennai North,Perambur,Selavoyal
+Chennai,Chennai North,Perambur,Kodungaiyur
+Chennai,Chennai North,Perambur,Erukancherry
+Chennai,Chennai North,Perambur,Perambur (Part I)
+Chennai,Chennai North,Perambur,Sembium
+Chennai,Chennai North,Perambur,Perambur (Part II)
+Chennai,Chennai North,Perambur,Perambur (Part III)
+Chennai,Chennai North,Madhavaram,
+Chennai,Chennai North,Madhavaram,Madhavaram-1
+Chennai,Chennai North,Madhavaram,Madhavaram-2
+Chennai,Chennai North,Madhavaram,Puzhal
+Chennai,Chennai North,Madhavaram,Vadaperumbakkam
+Chennai,Chennai North,Madhavaram,Surapet
+Chennai,Chennai North,Madhavaram,Kadhirvedu
+Chennai,Chennai North,Madhavaram,Puthagaram
+Chennai,Chennai North,Madhavaram,Mathur
+Chennai,Chennai North,Madhavaram,Chettimedu
+Chennai,Chennai North,Madhavaram,Villakupattu
+Chennai,Chennai North,Madhavaram,Kosapur
+Chennai,Chennai North,Madhavaram,Manchambakkam
+Chennai,Chennai North,Purasawalkam,
+Chennai,Chennai North,Purasawalkam,Purasawalkam Part I
+Chennai,Chennai North,Purasawalkam,Purasawalkam Part II
+Chennai,Chennai North,Purasawalkam,Vepery
+Chennai,Chennai North,Purasawalkam,VOC Nagar
+Chennai,Chennai Central,Ambattur,
+Chennai,Chennai Central,Ambattur,Ambattur
+Chennai,Chennai Central,Ambattur,Athipet
+Chennai,Chennai Central,Ambattur,Mannurpet
+Chennai,Chennai Central,Ambattur,Kakkapallam
+Chennai,Chennai Central,Ambattur,Mogappair
+Chennai,Chennai Central,Ambattur,Padi
+Chennai,Chennai Central,Ambattur,Korattur
+Chennai,Chennai Central,Ambattur,Oragadam
+Chennai,Chennai Central,Ambattur,Menambedu
+Chennai,Chennai Central,Ambattur,Patravakkam
+Chennai,Chennai Central,Ayanavaram,
+Chennai,Chennai Central,Ayanavaram,Konnur
+Chennai,Chennai Central,Ayanavaram,Malligaicherri
+Chennai,Chennai Central,Ayanavaram,Ayanavaram (Part-I)
+Chennai,Chennai Central,Ayanavaram,Ayanavaram (Part-II)
+Chennai,Chennai Central,Ayanavaram,Chinna Sembarambakkam
+Chennai,Chennai Central,Egmore,
+Chennai,Chennai Central,Egmore,Egmore (Part I)
+Chennai,Chennai Central,Egmore,Egmore (Part II)
+Chennai,Chennai Central,Egmore,Puliyur
+Chennai,Chennai Central,Egmore,Nungambakkam
+Chennai,Chennai Central,Aminjikarai,
+Chennai,Chennai Central,Aminjikarai,Villivakkam
+Chennai,Chennai Central,Aminjikarai,Mullam
+Chennai,Chennai Central,Aminjikarai,Periakudal
+Chennai,Chennai Central,Aminjikarai,Chinnakudal
+Chennai,Chennai Central,Aminjikarai,Tirumangalam
+Chennai,Chennai Central,Aminjikarai,Naduvankarai
+Chennai,Chennai Central,Aminjikarai,Koyambedu
+Chennai,Chennai Central,Aminjikarai,Sencherri
+Chennai,Chennai Central,Aminjikarai,Aminjikarai
+Chennai,Chennai Central,Aminjikarai,Vada Agaram
+Chennai,Chennai Central,Aminjikarai,Arumbakkam
+Chennai,Chennai Central,Mambalam,
+Chennai,Chennai Central,Mambalam,Saligramam
+Chennai,Chennai Central,Mambalam,Kodambakkam (Part I)
+Chennai,Chennai Central,Mambalam,Virugambakkam
+Chennai,Chennai Central,Mambalam,Nesapakkam
+Chennai,Chennai Central,Mambalam,Kodambakkam (Part II)
+Chennai,Chennai Central,Mambalam,Mambalam
+Chennai,Chennai Central,Mambalam,Saidapet
+Chennai,Chennai Central,Maduravoyal,
+Chennai,Chennai Central,Maduravoyal,Maduravoyal
+Chennai,Chennai Central,Maduravoyal,Valasaravakkam
+Chennai,Chennai Central,Maduravoyal,Porur
+Chennai,Chennai Central,Maduravoyal,Nolambur
+Chennai,Chennai Central,Maduravoyal,Karambakkam
+Chennai,Chennai Central,Maduravoyal,Nerkundram
+Chennai,Chennai Central,Maduravoyal,Ramapuram
+Chennai,Chennai Central,Maduravoyal,Sivabootham
+Chennai,Chennai Central,Maduravoyal,Chettiyar Agaram
+Chennai,Chennai Central,Maduravoyal,Thundalam
+Chennai,Chennai Central,Kolathur,
+Chennai,Chennai Central,Kolathur,Kolathur
+Chennai,Chennai Central,Kolathur,Peravallur
+Chennai,Chennai Central,Kolathur,Siruvallur
+Chennai,Chennai South,Guindy,
+Chennai,Chennai South,Guindy,Ekkatuthangal
+Chennai,Chennai South,Guindy,Alandur
+Chennai,Chennai South,Guindy,Adayar (Part I)
+Chennai,Chennai South,Guindy,Thiyagaraya Nagar
+Chennai,Chennai South,Guindy,Government Farm
+Chennai,Chennai South,Guindy,Venkatapuram
+Chennai,Chennai South,Guindy,Adayar (Part II)
+Chennai,Chennai South,Guindy,Guindy Park
+Chennai,Chennai South,Guindy,Kottur
+Chennai,Chennai South,Alandur,
+Chennai,Chennai South,Alandur,Alandur
+Chennai,Chennai South,Alandur,Nandambakkam
+Chennai,Chennai South,Alandur,Meenambakkam
+Chennai,Chennai South,Alandur,Mugalivakkam
+Chennai,Chennai South,Alandur,Manapakkam
+Chennai,Chennai South,Alandur,Adambakkam
+Chennai,Chennai South,Alandur,Pazhavanthangal
+Chennai,Chennai South,Alandur,Nanganallur
+Chennai,Chennai South,Alandur,Thalakanacheri
+Chennai,Chennai South,Alandur,Madanandapuram
+Chennai,Chennai South,Sholinganallur,
+Chennai,Chennai South,Sholinganallur,Sholinganallur-I
+Chennai,Chennai South,Sholinganallur,Sholinganallur-II
+Chennai,Chennai South,Sholinganallur,Kottivakkam
+Chennai,Chennai South,Sholinganallur,Palavakkam
+Chennai,Chennai South,Sholinganallur,Neelangarai
+Chennai,Chennai South,Sholinganallur,Enjambakkam
+Chennai,Chennai South,Sholinganallur,Semmancheri
+Chennai,Chennai South,Sholinganallur,Uthandi
+Chennai,Chennai South,Sholinganallur,Ullagaram
+Chennai,Chennai South,Sholinganallur,Perungudi
+Chennai,Chennai South,Sholinganallur,Pallikaranai
+Chennai,Chennai South,Sholinganallur,Karapakkam
+Chennai,Chennai South,Sholinganallur,Okkiyam Thoraipakkam
+Chennai,Chennai South,Sholinganallur,Madipakkam-I
+Chennai,Chennai South,Sholinganallur,Madipakkam-II
+Chennai,Chennai South,Sholinganallur,S.Kolathur
+Chennai,Chennai South,Sholinganallur,Jaladampet
+Chennai,Chennai South,Sholinganallur,Seevaram
+Chennai,Chennai South,Mylapore,
+Chennai,Chennai South,Mylapore,Chindadripet
+Chennai,Chennai South,Mylapore,Triplicane (Part I)
+Chennai,Chennai South,Mylapore,Triplicane (Part II)
+Chennai,Chennai South,Mylapore,Mylapore (Part I)
+Chennai,Chennai South,Mylapore,Mylapore (Part II)
+Chennai,Chennai South,Velachery,
+Chennai,Chennai South,Velachery,Velachery (Part I)
+Chennai,Chennai South,Velachery,Velachery (Part II)
+Chennai,Chennai South,Velachery,Taramani
+Chennai,Chennai South,Velachery,Kanagam
+Chennai,Chennai South,Velachery,Pallipattu
+Chennai,Chennai South,Velachery,Kalikundram
+Chennai,Chennai South,Velachery,Urur
+Chennai,Chennai South,Velachery,Tiruvanmiyur
+Coimbatore,Coimbatore North,Mettupalayam,
+Coimbatore,Coimbatore North,Coimbatore North,
+Coimbatore,Coimbatore North,Annur,
+Coimbatore,Coimbatore South,Coimbatore South,
+Coimbatore,Coimbatore South,Perur,
+Coimbatore,Coimbatore South,Madukkarai,
+Coimbatore,Coimbatore South,Sulur,
+Coimbatore,Pollachi,Pollachi,
+Coimbatore,Pollachi,Kinathukadavu,
+Coimbatore,Pollachi,Valparai,
+Coimbatore,Pollachi,Anaimalai,
+Cuddalore,Cuddalore,Panruti,
+Cuddalore,Cuddalore,Cuddalore,
+Cuddalore,Cuddalore,Kurinjipadi,
+Cuddalore,Chidambaram,Chidambaram,
+Cuddalore,Chidambaram,Kattumannarkoil,
+Cuddalore,Chidambaram,Bhuvanagiri,
+Cuddalore,Chidambaram,Srimushnam,
+Cuddalore,Vriddhachalam,Vriddhachalam,
+Cuddalore,Vriddhachalam,Tittagudi,
+Cuddalore,Vriddhachalam,Veppur,
+Dharmapuri,Harur,Harur,
+Dharmapuri,Harur,Pappireddipatti,
+Dharmapuri,Dharmapuri,Dharmapuri,
+Dharmapuri,Dharmapuri,Palacode,
+Dharmapuri,Dharmapuri,Pennagaram,
+Dharmapuri,Dharmapuri,Nallampalli,
+Dharmapuri,Dharmapuri,Karimangalam,
+Dindigul,Dindigul,Dindigul East,
+Dindigul,Dindigul,Dindigul West,
+Dindigul,Dindigul,Natham,
+Dindigul,Dindigul,Athoor,
+Dindigul,Dindigul,Nilakottai,
+Dindigul,Palani,Palani,
+Dindigul,Palani,Oddanchatram,
+Dindigul,Palani,Vedasandur,
+Dindigul,Palani,Gujiliamparai,
+Dindigul,Kodaikanal,Kodaikanal,
+Erode,Erode,Erode,
+Erode,Erode,Perundurai,
+Erode,Erode,Modakkurichi,
+Erode,Erode,Kodumudi,
+Erode,Gobichettipalayam,Gobichettipalayam,
+Erode,Gobichettipalayam,Sathyamangalam,
+Erode,Gobichettipalayam,Bhavani,
+Erode,Gobichettipalayam,Anthiyur,
+Erode,Gobichettipalayam,Thalavadi,
+Erode,Gobichettipalayam,Nambiyur,
+Kallakurichi,Tirukkoilur,Tirukkoilur,
+Kallakurichi,Tirukkoilur,Ulundurpet,
+Kallakurichi,Kallakurichi,Kallakurichi,
+Kallakurichi,Kallakurichi,Sankarapuram,
+Kallakurichi,Kallakurichi,Chinnasalem,
+Kallakurichi,Kallakurichi,Kalvarayan Hills,
+Kallakurichi,Kallakurichi,Vanapuram,
+Kancheepuram,Kancheepuram,Kancheepuram,
+Kancheepuram,Kancheepuram,Walajabad,
+Kancheepuram,Kancheepuram,Uthiramerur,
+Kancheepuram,Sriperumbudur,Sriperumbudur,
+Kancheepuram,Sriperumbudur,Kundrathur,
+Kanniyakumari,Nagercoil,Agastheeswaram,
+Kanniyakumari,Nagercoil,Thovalai,
+Kanniyakumari,Padmanabhapuram,Kalkulam,
+Kanniyakumari,Padmanabhapuram,Vilavancode,
+Kanniyakumari,Padmanabhapuram,Thiruvattar,
+Kanniyakumari,Padmanabhapuram,Killiyoor,
+Karur,Karur,Karur,
+Karur,Karur,Aravakurichi,
+Karur,Karur,Pugalur,
+Karur,Karur,Manmangalam,
+Karur,Kulithalai,Kulithalai,
+Karur,Kulithalai,Krishnarayapuram,
+Karur,Kulithalai,Kadavur,
+Krishnagiri,Krishnagiri,Krishnagiri,
+Krishnagiri,Krishnagiri,Pochampalli,
+Krishnagiri,Krishnagiri,Uthangarai,
+Krishnagiri,Krishnagiri,Bargur,
+Krishnagiri,Hosur,Hosur,
+Krishnagiri,Hosur,Denkanikottai,
+Krishnagiri,Hosur,Shoolagiri,
+Krishnagiri,Hosur,Anchetty,
+Madurai,Madurai,Madurai North,
+Madurai,Madurai,Madurai West,
+Madurai,Madurai,Vadipatti,
+Madurai,Usilampatti,Usilampatti,
+Madurai,Usilampatti,Peraiyur,
+Madurai,Melur,Melur,
+Madurai,Melur,Madurai East,
+Madurai,Melur,Madurai South,
+Madurai,Thirumangalam,Thirumangalam,
+Madurai,Thirumangalam,Thirupparankundram,
+Madurai,Thirumangalam,Kalligudi,
+Mayiladuthurai,Mayiladuthurai,Mayiladuthurai,
+Mayiladuthurai,Mayiladuthurai,Kuthalam,
+Mayiladuthurai,Sirkazhi,Sirkazhi,
+Mayiladuthurai,Sirkazhi,Tharangambadi,
+Nagapattinam,Nagapattinam,Nagapattinam,
+Nagapattinam,Nagapattinam,Kilvelur,
+Nagapattinam,Vedaranyam,Thirukkuvalai,
+Nagapattinam,Vedaranyam,Vedaranyam,
+Namakkal,Namakkal,Namakkal,
+Namakkal,Namakkal,Rasipuram,
+Namakkal,Namakkal,Sendamangalam,
+Namakkal,Namakkal,Kolli Hills,
+Namakkal,Namakkal,Mohanur,
+Namakkal,Tiruchengode,Paramathi Velur,
+Namakkal,Tiruchengode,Tiruchengode,
+Namakkal,Tiruchengode,Kumarapalayam,
+Perambalur,Perambalur,Perambalur,
+Perambalur,Perambalur,Alathur,
+Perambalur,Perambalur,Veppanthattai,
+Perambalur,Perambalur,Kunnam,
+Pudukkottai,Pudukkottai,Pudukkottai,
+Pudukkottai,Pudukkottai,Alangudi,
+Pudukkottai,Pudukkottai,Gandarvakottai,
+Pudukkottai,Pudukkottai,Tirumayam,
+Pudukkottai,Pudukkottai,Karambakudi,
+Pudukkottai,Illuppur,Illuppur,
+Pudukkottai,Illuppur,Kulathur,
+Pudukkottai,Illuppur,Ponnamaravathi,
+Pudukkottai,Illuppur,Viralimalai,
+Pudukkottai,Aranthangi,Aranthangi,
+Pudukkottai,Aranthangi,Avadaiyarkoil,
+Pudukkottai,Aranthangi,Manamelkudi,
+Ramanathapuram,Ramanathapuram,Ramanathapuram,
+Ramanathapuram,Ramanathapuram,Tiruvadanai,
+Ramanathapuram,Ramanathapuram,Rameswaram,
+Ramanathapuram,Ramanathapuram,Kilakarai,
+Ramanathapuram,Ramanathapuram,R. S. Mangalam,
+Ramanathapuram,Paramakudi,Paramakudi,
+Ramanathapuram,Paramakudi,Kadaladi,
+Ramanathapuram,Paramakudi,Mudukulathur,
+Ramanathapuram,Paramakudi,Kamuthi,
+Ranipet,Ranipet,Walajah,
+Ranipet,Ranipet,Arcot,
+Ranipet,Ranipet,Kalavai,
+Ranipet,Ranipet,Sholingur,
+Ranipet,Arakkonam,Arakkonam,
+Ranipet,Arakkonam,Nemili,
+Salem,Salem,Salem,
+Salem,Salem,Salem West,
+Salem,Salem,Salem South,
+Salem,Salem,Yercaud,
+Salem,Salem,Valapady,
+Salem,Attur,Attur,
+Salem,Attur,Gangavalli,
+Salem,Attur,Pethanaickenpalayam,
+Salem,Attur,Thalaivasal,
+Salem,Mettur,Mettur,
+Salem,Mettur,Omalur,
+Salem,Mettur,Kadayampatti,
+Salem,Sankari,Sankari,
+Salem,Sankari,Edappadi,
+Sivagangai,Sivagangai,Sivagangai,
+Sivagangai,Sivagangai,Ilayankudi,
+Sivagangai,Sivagangai,Kalaiyarkovil,
+Sivagangai,Sivagangai,Manamadurai,
+Sivagangai,Sivagangai,Tiruppuvanam,
+Sivagangai,Devakottai,Devakottai,
+Sivagangai,Devakottai,Thirupattur,
+Sivagangai,Devakottai,Karaikudi,
+Sivagangai,Devakottai,Singampunari,
+Thanjavur,Thanjavur,Thanjavur,
+Thanjavur,Thanjavur,Thiruvaiyaru,
+Thanjavur,Thanjavur,Budalur,
+Thanjavur,Thanjavur,Orathanad,
+Thanjavur,Kumbakonam,Kumbakonam,
+Thanjavur,Kumbakonam,Papanasam,
+Thanjavur,Kumbakonam,Thiruvidaimaruthur,
+Thanjavur,Pattukkottai,Pattukkottai,
+Thanjavur,Pattukkottai,Peravurani,
+The Nilgiris,Coonoor,Kotagiri,
+The Nilgiris,Coonoor,Coonoor,
+The Nilgiris,Udhagamandalam,Kundah,
+The Nilgiris,Udhagamandalam,Udhagamandalam,
+The Nilgiris,Gudalur,Gudalur,
+The Nilgiris,Gudalur,Pandalur,
+Tenkasi,Tenkasi,Tenkasi,
+Tenkasi,Tenkasi,Kadayanallur,
+Tenkasi,Tenkasi,Shencottai,
+Tenkasi,Tenkasi,Alangulam,
+Tenkasi,Tenkasi,V. K. Pudur,
+Tenkasi,Sankarankovil,Sankarankovil,
+Tenkasi,Sankarankovil,Thiruvengadam,
+Tenkasi,Sankarankovil,Sivagiri,
+Theni,Periyakulam,Periyakulam,
+Theni,Periyakulam,Theni,
+Theni,Periyakulam,Andipatti,
+Theni,Uthamapalayam,Uthamapalayam,
+Theni,Uthamapalayam,Bodinayakanur,
+Tiruchirappalli,Tiruchirappalli,Tiruchirappalli West,
+Tiruchirappalli,Tiruchirappalli,Tiruchirappalli East,
+Tiruchirappalli,Tiruchirappalli,Thiruverumbur,
+Tiruchirappalli,Srirangam,Srirangam,
+Tiruchirappalli,Srirangam,Manapparai,
+Tiruchirappalli,Srirangam,Marungapuri,
+Tiruchirappalli,Musiri,Musiri,
+Tiruchirappalli,Musiri,Thuraiyur,
+Tiruchirappalli,Musiri,Thottiam,
+Tiruchirappalli,Lalgudi,Lalgudi,
+Tiruchirappalli,Lalgudi,Mannachanallur,
+Tirunelveli,Tirunelveli,Tirunelveli,
+Tirunelveli,Tirunelveli,Manur,
+Tirunelveli,Tirunelveli,Palayamkottai,
+Tirunelveli,Cheranmahadevi,Cheranmahadevi,
+Tirunelveli,Cheranmahadevi,Ambasamudram,
+Tirunelveli,Cheranmahadevi,Tisaiyanvilai,
+Tirunelveli,Cheranmahadevi,Nanguneri,
+Tirunelveli,Cheranmahadevi,Radhapuram,
+Tirupathur,Tirupathur,Natrampalli,
+Tirupathur,Tirupathur,Tirupathur,
+Tirupathur,Vaniyambadi,Vaniyambadi,
+Tirupathur,Vaniyambadi,Ambur,
+Tiruppur,Tiruppur,Tiruppur North,
+Tiruppur,Tiruppur,Tiruppur South,
+Tiruppur,Tiruppur,Avinashi,
+Tiruppur,Tiruppur,Uthukuli,
+Tiruppur,Tiruppur,Palladam,
+Tiruppur,Dharapuram,Dharapuram,
+Tiruppur,Dharapuram,Kangeyam,
+Tiruppur,Udumalpet,Udumalpet,
+Tiruppur,Udumalpet,Madathukulam,
+Tiruvallur,Tiruvallur,Avadi,
+Tiruvallur,Tiruvallur,Poonamallee,
+Tiruvallur,Tiruvallur,Tiruvallur,
+Tiruvallur,Tiruvallur,Uthukottai,
+Tiruvallur,Ponneri,Ponneri,
+Tiruvallur,Ponneri,Gummidipoondi,
+Tiruvallur,Tiruttani,Tiruttani,
+Tiruvallur,Tiruttani,Pallipattu,
+Tiruvallur,Tiruttani,R. K. Pet,
+Tiruvannamalai,Tiruvannamalai,Tiruvannamalai,
+Tiruvannamalai,Tiruvannamalai,Chengam,
+Tiruvannamalai,Tiruvannamalai,Thandarampet,
+Tiruvannamalai,Tiruvannamalai,Kilpennathur,
+Tiruvannamalai,Arni,Arni,
+Tiruvannamalai,Arni,Polur,
+Tiruvannamalai,Arni,Kalasapakkam,
+Tiruvannamalai,Arni,Jamunamarathur,
+Tiruvannamalai,Cheyyar,Cheyyar,
+Tiruvannamalai,Cheyyar,Vandavasi,
+Tiruvannamalai,Cheyyar,Chetpet,
+Tiruvannamalai,Cheyyar,Vembakkam,
+Tiruvarur,Tiruvarur,Tiruvarur,
+Tiruvarur,Tiruvarur,Kudavasal,
+Tiruvarur,Tiruvarur,Nannilam,
+Tiruvarur,Tiruvarur,Valangaiman,
+Tiruvarur,Mannargudi,Needamangalam,
+Tiruvarur,Mannargudi,Tiruthuraipoondi,
+Tiruvarur,Mannargudi,Mannargudi,
+Tiruvarur,Mannargudi,Koothanallur,
+Thoothukudi,Thoothukudi,Thoothukudi,
+Thoothukudi,Thoothukudi,Srivaikundam,
+Thoothukudi,Kovilpatti,Kovilpatti,
+Thoothukudi,Kovilpatti,Ottapidaram,
+Thoothukudi,Kovilpatti,Ettayapuram,
+Thoothukudi,Kovilpatti,Vilathikulam,
+Thoothukudi,Kovilpatti,Kayathar,
+Thoothukudi,Tiruchendur,Tiruchendur,
+Thoothukudi,Tiruchendur,Sathankulam,
+Thoothukudi,Tiruchendur,Eral,
+Vellore,Vellore,Vellore,
+Vellore,Vellore,Anaicut,
+Vellore,Vellore,Katpadi,
+Vellore,Gudiyatham,Gudiyatham,
+Vellore,Gudiyatham,Pernambut,
+Vellore,Gudiyatham,K. V. Kuppam,
+Viluppuram,Viluppuram,Viluppuram,
+Viluppuram,Viluppuram,Vanur,
+Viluppuram,Viluppuram,Vikkiravandi,
+Viluppuram,Viluppuram,Thiruvennainallur,
+Viluppuram,Viluppuram,Kandachipuram,
+Viluppuram,Tindivanam,Tindivanam,
+Viluppuram,Tindivanam,Gingee,
+Viluppuram,Tindivanam,Marakkanam,
+Viluppuram,Tindivanam,Melmalaiyanur,
+Virudhunagar,Aruppukottai,Virudhunagar,
+Virudhunagar,Aruppukottai,Aruppukottai,
+Virudhunagar,Aruppukottai,Kariyapatti,
+Virudhunagar,Aruppukottai,Tiruchuli,
+Virudhunagar,Sivakasi,Sivakasi,
+Virudhunagar,Sivakasi,Srivilliputhur,
+Virudhunagar,Sivakasi,Watrap,
+Virudhunagar,Sattur,Sattur,
+Virudhunagar,Sattur,Vembakottai,
+Virudhunagar,Sattur,Rajapalayam,

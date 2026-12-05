@@ -1,0 +1,510 @@
+Tamil Nadu: Administrative Name Hierarchy
+District → Revenue Division → Taluk → Revenue Village
+38-district reference • Chennai village-name appendix • 13 October 2026
+Zone clarification: Tamil Nadu does not have one common, officially defined “zone” layer above districts for the
+revenue-village hierarchy. Department-specific zones (police, municipal corporation, education etc.) differ. For revenue
+registration, use State → District → Revenue Division → Taluk → Firka → Revenue Village. The revenue division has been
+preserved below; no artificial zones are assigned.
+Coverage: District, revenue-division and taluk names appear as a working reference for all 38 districts. Named villages are
+reproduced only for Chennai district from the district government listing. Villages for the remaining districts are not supplied or
+invented. District boundaries and official spellings may change; confirm before use as production dropdown data.
+Village naming: Revenue villages are not the same as village panchayats, wards or habitations. Chennai government village table
+contains 144 entries; the source website presently shows 17 taluks, despite older captions elsewhere saying 16.
+01. District: Ariyalur
+Revenue Division: Ariyalur
+Taluk: Ariyalur
+Revenue Division: Udayarpalayam
+Taluk: Udayarpalayam
+Taluk: Andimadam
+Taluk: Sendurai
+02. District: Chengalpattu
+Revenue Division: Tambaram
+Taluk: Pallavaram
+Taluk: Tambaram
+Taluk: Vandalur
+Revenue Division: Chengalpattu
+Taluk: Chengalpattu
+Taluk: Thiruporur
+Taluk: Tirukkalukundram
+Revenue Division: Madhuranthakam
+Taluk: Madhuranthakam
+Taluk: Cheyyur
+03. District: Chennai
+Revenue Division: Chennai North
+Taluk: Tondiarpet
+Villages: Tondiarpet Part I, Tondiarpet Part II, Tondiarpet Part III, Tondiarpet Part IV
+Taluk: Tiruvotriyur
+Administrative reference — not a certified full-state village register 1
+Villages: Kathivakkam, Tiruvotriyur-1, Tiruvotriyur-2, Ernavoor, Edayanchavadi-I, Edayanchavadi-II, Theyambakkam,
+Aamullaivayal, Vaikkadu, Manali, Sadayankuppam, Chinna Sekkadu, Kadapakkam, Ariyalur, Sathangadu, Elandancherry
+Taluk: Perambur
+Villages: Jambuli, Selavoyal, Kodungaiyur, Erukancherry, Perambur (Part I), Sembium, Perambur (Part II), Perambur (Part III)
+Taluk: Madhavaram
+Villages: Madhavaram-1, Madhavaram-2, Puzhal, Vadaperumbakkam, Surapet, Kadhirvedu, Puthagaram, Mathur, Chettimedu,
+Villakupattu, Kosapur, Manchambakkam
+Taluk: Purasawalkam
+Villages: Purasawalkam Part I, Purasawalkam Part II, Vepery, VOC Nagar
+Revenue Division: Chennai Central
+Taluk: Ambattur
+Villages: Ambattur, Athipet, Mannurpet, Kakkapallam, Mogappair, Padi, Korattur, Oragadam, Menambedu, Patravakkam
+Taluk: Ayanavaram
+Villages: Konnur, Malligaicherri, Ayanavaram (Part-I), Ayanavaram (Part-II), Chinna Sembarambakkam
+Taluk: Egmore
+Villages: Egmore (Part I), Egmore (Part II), Puliyur, Nungambakkam
+Taluk: Aminjikarai
+Villages: Villivakkam, Mullam, Periakudal, Chinnakudal, Tirumangalam, Naduvankarai, Koyambedu, Sencherri, Aminjikarai, Vada
+Agaram, Arumbakkam
+Taluk: Mambalam
+Villages: Saligramam, Kodambakkam (Part I), Virugambakkam, Nesapakkam, Kodambakkam (Part II), Mambalam, Saidapet
+Taluk: Maduravoyal
+Villages: Maduravoyal, Valasaravakkam, Porur, Nolambur, Karambakkam, Nerkundram, Ramapuram, Sivabootham, Chettiyar
+Agaram, Thundalam
+Taluk: Kolathur
+Villages: Kolathur, Peravallur, Siruvallur
+Revenue Division: Chennai South
+Taluk: Guindy
+Villages: Ekkatuthangal, Alandur, Adayar (Part I), Thiyagaraya Nagar, Government Farm, Venkatapuram, Adayar (Part II), Guindy
+Park, Kottur
+Taluk: Alandur
+Villages: Alandur, Nandambakkam, Meenambakkam, Mugalivakkam, Manapakkam, Adambakkam, Pazhavanthangal,
+Nanganallur, Thalakanacheri, Madanandapuram
+Taluk: Sholinganallur
+Villages: Sholinganallur-I, Sholinganallur-II, Kottivakkam, Palavakkam, Neelangarai, Enjambakkam, Semmancheri, Uthandi,
+Ullagaram, Perungudi, Pallikaranai, Karapakkam, Okkiyam Thoraipakkam, Madipakkam-I, Madipakkam-II, S.Kolathur, Jaladampet,
+Seevaram Source: https://chennai.nic.in/about-district/administrative-setup/revenue-administration/ (accessed October 2026).
+Village names for other 37 districts are not included in this PDF.
+Taluk: Mylapore
+Villages: Chindadripet, Triplicane (Part I), Triplicane (Part II), Mylapore (Part I), Mylapore (Part II)
+Taluk: Velachery
+Villages: Velachery (Part I), Velachery (Part II), Taramani, Kanagam, Pallipattu, Kalikundram, Urur, Tiruvanmiyur
+04. District: Coimbatore
+Administrative reference — not a certified full-state village register 2
+Revenue Division: Coimbatore North
+Taluk: Mettupalayam
+Taluk: Coimbatore North
+Taluk: Annur
+Revenue Division: Coimbatore South
+Taluk: Coimbatore South
+Taluk: Perur
+Taluk: Madukkarai
+Taluk: Sulur
+Revenue Division: Pollachi
+Taluk: Pollachi
+Taluk: Kinathukadavu
+Taluk: Valparai
+Taluk: Anaimalai
+05. District: Cuddalore
+Revenue Division: Cuddalore
+Taluk: Panruti
+Taluk: Cuddalore
+Taluk: Kurinjipadi
+Revenue Division: Chidambaram
+Taluk: Chidambaram
+Taluk: Kattumannarkoil
+Taluk: Bhuvanagiri
+Taluk: Srimushnam
+Revenue Division: Vriddhachalam
+Taluk: Vriddhachalam
+Taluk: Tittagudi
+Taluk: Veppur
+06. District: Dharmapuri
+Revenue Division: Harur
+Taluk: Harur
+Taluk: Pappireddipatti
+Revenue Division: Dharmapuri
+Taluk: Dharmapuri
+Taluk: Palacode
+Taluk: Pennagaram
+Taluk: Nallampalli
+Administrative reference — not a certified full-state village register 3
+Taluk: Karimangalam
+07. District: Dindigul
+Revenue Division: Dindigul
+Taluk: Dindigul East
+Taluk: Dindigul West
+Taluk: Natham
+Taluk: Athoor
+Taluk: Nilakottai
+Revenue Division: Palani
+Taluk: Palani
+Taluk: Oddanchatram
+Taluk: Vedasandur
+Taluk: Gujiliamparai
+Revenue Division: Kodaikanal
+Taluk: Kodaikanal
+08. District: Erode
+Revenue Division: Erode
+Taluk: Erode
+Taluk: Perundurai
+Taluk: Modakkurichi
+Taluk: Kodumudi
+Revenue Division: Gobichettipalayam
+Taluk: Gobichettipalayam
+Taluk: Sathyamangalam
+Taluk: Bhavani
+Taluk: Anthiyur
+Taluk: Thalavadi
+Taluk: Nambiyur
+09. District: Kallakurichi
+Revenue Division: Tirukkoilur
+Taluk: Tirukkoilur
+Taluk: Ulundurpet
+Revenue Division: Kallakurichi
+Taluk: Kallakurichi
+Taluk: Sankarapuram
+Taluk: Chinnasalem
+Administrative reference — not a certified full-state village register 4
+Taluk: Kalvarayan Hills
+Taluk: Vanapuram
+10. District: Kancheepuram
+Revenue Division: Kancheepuram
+Taluk: Kancheepuram
+Taluk: Walajabad
+Taluk: Uthiramerur
+Revenue Division: Sriperumbudur
+Taluk: Sriperumbudur
+Taluk: Kundrathur
+11. District: Kanniyakumari
+Revenue Division: Nagercoil
+Taluk: Agastheeswaram
+Taluk: Thovalai
+Revenue Division: Padmanabhapuram
+Taluk: Kalkulam
+Taluk: Vilavancode
+Taluk: Thiruvattar
+Taluk: Killiyoor
+12. District: Karur
+Revenue Division: Karur
+Taluk: Karur
+Taluk: Aravakurichi
+Taluk: Pugalur
+Taluk: Manmangalam
+Revenue Division: Kulithalai
+Taluk: Kulithalai
+Taluk: Krishnarayapuram
+Taluk: Kadavur
+13. District: Krishnagiri
+Revenue Division: Krishnagiri
+Taluk: Krishnagiri
+Taluk: Pochampalli
+Taluk: Uthangarai
+Administrative reference — not a certified full-state village register 5
+Taluk: Bargur
+Revenue Division: Hosur
+Taluk: Hosur
+Taluk: Denkanikottai
+Taluk: Shoolagiri
+Taluk: Anchetty
+14. District: Madurai
+Revenue Division: Madurai
+Taluk: Madurai North
+Taluk: Madurai West
+Taluk: Vadipatti
+Revenue Division: Usilampatti
+Taluk: Usilampatti
+Taluk: Peraiyur
+Revenue Division: Melur
+Taluk: Melur
+Taluk: Madurai East
+Taluk: Madurai South
+Revenue Division: Thirumangalam
+Taluk: Thirumangalam
+Taluk: Thirupparankundram
+Taluk: Kalligudi
+15. District: Mayiladuthurai
+Revenue Division: Mayiladuthurai
+Taluk: Mayiladuthurai
+Taluk: Kuthalam
+Revenue Division: Sirkazhi
+Taluk: Sirkazhi
+Taluk: Tharangambadi
+16. District: Nagapattinam
+Revenue Division: Nagapattinam
+Taluk: Nagapattinam
+Taluk: Kilvelur
+Revenue Division: Vedaranyam
+Taluk: Thirukkuvalai
+Administrative reference — not a certified full-state village register 6
+Taluk: Vedaranyam
+17. District: Namakkal
+Revenue Division: Namakkal
+Taluk: Namakkal
+Taluk: Rasipuram
+Taluk: Sendamangalam
+Taluk: Kolli Hills
+Taluk: Mohanur
+Revenue Division: Tiruchengode
+Taluk: Paramathi Velur
+Taluk: Tiruchengode
+Taluk: Kumarapalayam
+18. District: Perambalur
+Revenue Division: Perambalur
+Taluk: Perambalur
+Taluk: Alathur
+Taluk: Veppanthattai
+Taluk: Kunnam
+19. District: Pudukkottai
+Revenue Division: Pudukkottai
+Taluk: Pudukkottai
+Taluk: Alangudi
+Taluk: Gandarvakottai
+Taluk: Tirumayam
+Taluk: Karambakudi
+Revenue Division: Illuppur
+Taluk: Illuppur
+Taluk: Kulathur
+Taluk: Ponnamaravathi
+Taluk: Viralimalai
+Revenue Division: Aranthangi
+Taluk: Aranthangi
+Taluk: Avadaiyarkoil
+Taluk: Manamelkudi
+20. District: Ramanathapuram
+Administrative reference — not a certified full-state village register 7
+Revenue Division: Ramanathapuram
+Taluk: Ramanathapuram
+Taluk: Tiruvadanai
+Taluk: Rameswaram
+Taluk: Kilakarai
+Taluk: R. S. Mangalam
+Revenue Division: Paramakudi
+Taluk: Paramakudi
+Taluk: Kadaladi
+Taluk: Mudukulathur
+Taluk: Kamuthi
+21. District: Ranipet
+Revenue Division: Ranipet
+Taluk: Walajah
+Taluk: Arcot
+Taluk: Kalavai
+Taluk: Sholingur
+Revenue Division: Arakkonam
+Taluk: Arakkonam
+Taluk: Nemili
+22. District: Salem
+Revenue Division: Salem
+Taluk: Salem
+Taluk: Salem West
+Taluk: Salem South
+Taluk: Yercaud
+Taluk: Valapady
+Revenue Division: Attur
+Taluk: Attur
+Taluk: Gangavalli
+Taluk: Pethanaickenpalayam
+Taluk: Thalaivasal
+Revenue Division: Mettur
+Taluk: Mettur
+Taluk: Omalur
+Taluk: Kadayampatti
+Revenue Division: Sankari
+Administrative reference — not a certified full-state village register 8
+Taluk: Sankari
+Taluk: Edappadi
+23. District: Sivagangai
+Revenue Division: Sivagangai
+Taluk: Sivagangai
+Taluk: Ilayankudi
+Taluk: Kalaiyarkovil
+Taluk: Manamadurai
+Taluk: Tiruppuvanam
+Revenue Division: Devakottai
+Taluk: Devakottai
+Taluk: Thirupattur
+Taluk: Karaikudi
+Taluk: Singampunari
+24. District: Thanjavur
+Revenue Division: Thanjavur
+Taluk: Thanjavur
+Taluk: Thiruvaiyaru
+Taluk: Budalur
+Taluk: Orathanad
+Revenue Division: Kumbakonam
+Taluk: Kumbakonam
+Taluk: Papanasam
+Taluk: Thiruvidaimaruthur
+Revenue Division: Pattukkottai
+Taluk: Pattukkottai
+Taluk: Peravurani
+25. District: The Nilgiris
+Revenue Division: Coonoor
+Taluk: Kotagiri
+Taluk: Coonoor
+Revenue Division: Udhagamandalam
+Taluk: Kundah
+Taluk: Udhagamandalam
+Revenue Division: Gudalur
+Administrative reference — not a certified full-state village register 9
+Taluk: Gudalur
+Taluk: Pandalur
+26. District: Tenkasi
+Revenue Division: Tenkasi
+Taluk: Tenkasi
+Taluk: Kadayanallur
+Taluk: Shencottai
+Taluk: Alangulam
+Taluk: V. K. Pudur
+Revenue Division: Sankarankovil
+Taluk: Sankarankovil
+Taluk: Thiruvengadam
+Taluk: Sivagiri
+27. District: Theni
+Revenue Division: Periyakulam
+Taluk: Periyakulam
+Taluk: Theni
+Taluk: Andipatti
+Revenue Division: Uthamapalayam
+Taluk: Uthamapalayam
+Taluk: Bodinayakanur
+28. District: Tiruchirappalli
+Revenue Division: Tiruchirappalli
+Taluk: Tiruchirappalli West
+Taluk: Tiruchirappalli East
+Taluk: Thiruverumbur
+Revenue Division: Srirangam
+Taluk: Srirangam
+Taluk: Manapparai
+Taluk: Marungapuri
+Revenue Division: Musiri
+Taluk: Musiri
+Taluk: Thuraiyur
+Taluk: Thottiam
+Revenue Division: Lalgudi
+Administrative reference — not a certified full-state village register 10
+Taluk: Lalgudi
+Taluk: Mannachanallur
+29. District: Tirunelveli
+Revenue Division: Tirunelveli
+Taluk: Tirunelveli
+Taluk: Manur
+Taluk: Palayamkottai
+Revenue Division: Cheranmahadevi
+Taluk: Cheranmahadevi
+Taluk: Ambasamudram
+Taluk: Tisaiyanvilai
+Taluk: Nanguneri
+Taluk: Radhapuram
+30. District: Tirupathur
+Revenue Division: Tirupathur
+Taluk: Natrampalli
+Taluk: Tirupathur
+Revenue Division: Vaniyambadi
+Taluk: Vaniyambadi
+Taluk: Ambur
+31. District: Tiruppur
+Revenue Division: Tiruppur
+Taluk: Tiruppur North
+Taluk: Tiruppur South
+Taluk: Avinashi
+Taluk: Uthukuli
+Taluk: Palladam
+Revenue Division: Dharapuram
+Taluk: Dharapuram
+Taluk: Kangeyam
+Revenue Division: Udumalpet
+Taluk: Udumalpet
+Taluk: Madathukulam
+32. District: Tiruvallur
+Administrative reference — not a certified full-state village register 11
+Revenue Division: Tiruvallur
+Taluk: Avadi
+Taluk: Poonamallee
+Taluk: Tiruvallur
+Taluk: Uthukottai
+Revenue Division: Ponneri
+Taluk: Ponneri
+Taluk: Gummidipoondi
+Revenue Division: Tiruttani
+Taluk: Tiruttani
+Taluk: Pallipattu
+Taluk: R. K. Pet
+33. District: Tiruvannamalai
+Revenue Division: Tiruvannamalai
+Taluk: Tiruvannamalai
+Taluk: Chengam
+Taluk: Thandarampet
+Taluk: Kilpennathur
+Revenue Division: Arni
+Taluk: Arni
+Taluk: Polur
+Taluk: Kalasapakkam
+Taluk: Jamunamarathur
+Revenue Division: Cheyyar
+Taluk: Cheyyar
+Taluk: Vandavasi
+Taluk: Chetpet
+Taluk: Vembakkam
+34. District: Tiruvarur
+Revenue Division: Tiruvarur
+Taluk: Tiruvarur
+Taluk: Kudavasal
+Taluk: Nannilam
+Taluk: Valangaiman
+Revenue Division: Mannargudi
+Taluk: Needamangalam
+Taluk: Tiruthuraipoondi
+Administrative reference — not a certified full-state village register 12
+Taluk: Mannargudi
+Taluk: Koothanallur
+35. District: Thoothukudi
+Revenue Division: Thoothukudi
+Taluk: Thoothukudi
+Taluk: Srivaikundam
+Revenue Division: Kovilpatti
+Taluk: Kovilpatti
+Taluk: Ottapidaram
+Taluk: Ettayapuram
+Taluk: Vilathikulam
+Taluk: Kayathar
+Revenue Division: Tiruchendur
+Taluk: Tiruchendur
+Taluk: Sathankulam
+Taluk: Eral
+36. District: Vellore
+Revenue Division: Vellore
+Taluk: Vellore
+Taluk: Anaicut
+Taluk: Katpadi
+Revenue Division: Gudiyatham
+Taluk: Gudiyatham
+Taluk: Pernambut
+Taluk: K. V. Kuppam
+37. District: Viluppuram
+Revenue Division: Viluppuram
+Taluk: Viluppuram
+Taluk: Vanur
+Taluk: Vikkiravandi
+Taluk: Thiruvennainallur
+Taluk: Kandachipuram
+Revenue Division: Tindivanam
+Taluk: Tindivanam
+Taluk: Gingee
+Taluk: Marakkanam
+Administrative reference — not a certified full-state village register 13
+Taluk: Melmalaiyanur
+38. District: Virudhunagar
+Revenue Division: Aruppukottai
+Taluk: Virudhunagar
+Taluk: Aruppukottai
+Taluk: Kariyapatti
+Taluk: Tiruchuli
+Revenue Division: Sivakasi
+Taluk: Sivakasi
+Taluk: Srivilliputhur
+Taluk: Watrap
+Revenue Division: Sattur
+Taluk: Sattur
+Taluk: Vembakottai
+Taluk: Rajapalayam
+Administrative reference — not a certified full-state village register 14
+Government sources and completeness
+Tamil Nadu Commissionerate of Revenue Administration
+https://www.cra.tn.gov.in/rev_admn.php
+Chennai district revenue administration (village names)
+https://chennai.nic.in/about-district/administrative-setup/revenue-administration/
+Government of India LGD village export
+https://lgdirectory.gov.in/demo/downloadDirectory.do
+For the full state village list, export “All Villages of a State” for Tamil Nadu from LGD; then obtain/validate revenue
+division-to-taluk groupings from district collectorate records. The LGD export may include sub-district mapping rather than the
+full revenue-division chain.
+Administrative reference — not a certified full-state village register 15

@@ -1,0 +1,15 @@
+Fix for errors fields.E300 and fields.E307 caused by missing geo.CricketZone.
+
+WARNING: This is a MINIMAL compatibility definition, not a verified reconstruction
+of the running project's original CricketZone schema. If your local migrations or
+application expect different CricketZone fields (for example a zone code), merge
+those exact fields instead of generating a conflicting migration.
+
+1. Copy restore_cricketzone.py to the backend root alongside manage.py.
+2. Run: python restore_cricketzone.py
+3. Run: python manage.py check
+4. Inspect migration history: python manage.py showmigrations geo events
+5. Run: python manage.py makemigrations --dry-run geo
+6. Review the proposed schema and existing zone table before real migrations.
+
+Do not drop the zone field, delete migrations, fake migrations, or delete data.
