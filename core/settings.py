@@ -75,12 +75,19 @@ DATABASES = {
     'default': build_database_config()
 }
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': config('REDIS_CACHE_URL', default='redis://localhost:6379/1'),
+# Use Redis when REDIS_CACHE_URL is set; otherwise cache in process memory.
+REDIS_CACHE_URL = config('REDIS_CACHE_URL', default='')
+if REDIS_CACHE_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_CACHE_URL,
+        }
     }
-}
+else:
+    CACHES = {
+        'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}
+    }
 
 AUTH_USER_MODEL = 'accounts.User'
 
