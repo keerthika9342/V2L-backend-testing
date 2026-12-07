@@ -4,6 +4,13 @@ from django.middleware.csrf import CsrfViewMiddleware
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 
+class _ReasonCsrfMiddleware(CsrfViewMiddleware):
+    """Return the CSRF failure reason as text instead of a response object."""
+
+    def _reject(self, request, reason):
+        return reason
+
+
 class CookieJWTAuthentication(JWTAuthentication):
     def authenticate(self, request):
         authorization = self.get_header(request)
@@ -24,7 +31,7 @@ class CookieJWTAuthentication(JWTAuthentication):
             return
 
         django_request = request._request
-        check = CsrfViewMiddleware(lambda _request: None)
+        check = _ReasonCsrfMiddleware(lambda _request: None)
         check.process_request(django_request)
         reason = check.process_view(django_request, lambda _request: None, (), {})
         if reason:
