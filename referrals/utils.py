@@ -22,6 +22,7 @@ def generate_referral_code(user_role: str, area) -> tuple:
     Date is the registration date of this specific user.
     """
     from accounts.models import User
+    from geo.models import State
     from referrals.token_utils import generate_referral_token
 
     prefix = ROLE_PREFIX.get(user_role)
@@ -32,17 +33,28 @@ def generate_referral_code(user_role: str, area) -> tuple:
     date_str = today.strftime('%Y_%m_%d')
     country_code = area.district.state.country.code
     state_code = area.district.state.code
-    pin_code = area.pin_code
+    # Revenue/village areas can legitimately have no PIN. Use their stable
+    # database ID in that case rather than sharing the literal "None".
+    pin_code = (area.pin_code or '').strip() or f"AREA{area.pk}"
+    code_prefix = f"{date_str}_{country_code}_{state_code}_{pin_code}_{prefix}"
 
     with transaction.atomic():
-        existing_count = User.objects.select_for_update().filter(
+        # Lock the state row (the code namespace spans districts). A COUNT()
+        # on a select_for_update queryset does not lock any rows. API callers
+        # hold the surrounding transaction until the new User is saved.
+        State.objects.select_for_update().get(pk=area.district.state_id)
+        existing_count = User.objects.filter(
             role=user_role,
             area=area,
             referral_code__isnull=False
         ).count()
         sequence = existing_count + 1
-        seq_str = f"{prefix}{sequence:02d}"
-        code = f"{date_str}_{country_code}_{state_code}_{pin_code}_{seq_str}"
+        code = f"{code_prefix}{sequence:02d}"
+        # Existing codes are globally unique; deleted users and repeated PINs
+        # across districts can leave the area count behind existing sequences.
+        while User.objects.filter(referral_code=code).exists():
+            sequence += 1
+            code = f"{code_prefix}{sequence:02d}"
 
         # Generate unique token
         token = generate_referral_token()
