@@ -11,13 +11,21 @@ class _ReasonCsrfMiddleware(CsrfViewMiddleware):
         return reason
 
 
+def portal_cookie_name(request, setting):
+    """Keep admin and user sessions separate even on the same localhost host."""
+    name = settings.SIMPLE_JWT[setting]
+    if request.headers.get('X-V2L-Portal') == 'admin':
+        return f'{name}_admin'
+    return name
+
+
 class CookieJWTAuthentication(JWTAuthentication):
     def authenticate(self, request):
         authorization = self.get_header(request)
         if authorization:
             return super().authenticate(request)
 
-        raw_token = request.COOKIES.get(settings.SIMPLE_JWT['AUTH_COOKIE'])
+        raw_token = request.COOKIES.get(portal_cookie_name(request, 'AUTH_COOKIE'))
         if not raw_token:
             return None
 

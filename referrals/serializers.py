@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from core.email_validation import validate_registration_email
 from django.contrib.auth import get_user_model
 from .models import ReferralRequest, NavbarPermission
 from geo.serializers import AreaSerializer
@@ -8,6 +9,7 @@ User = get_user_model()
 
 class ReferralRequestCreateSerializer(serializers.ModelSerializer):
     """Used when a referred user submits their registration form."""
+    email = serializers.EmailField(max_length=254, validators=[validate_registration_email])
     password = serializers.CharField(write_only=True, required=True)
     confirm_password = serializers.CharField(write_only=True, required=True)
     referrer_code = serializers.CharField(write_only=True, required=True)

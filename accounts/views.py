@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework.throttling import ScopedRateThrottle
 from django.contrib.auth import get_user_model
 from django.conf import settings
@@ -18,6 +18,7 @@ from .serializers import (
     AdminToggleActiveSerializer, CreateAdminSerializer,
 )
 from .permissions import IsAdmin, IsSuperAdmin
+from .authentication import CookieJWTAuthentication, portal_cookie_name
 
 User = get_user_model()
 
@@ -29,17 +30,26 @@ class LoginView(TokenObtainPairView):
     throttle_scope = 'login'
 
     def post(self, request, *args, **kwargs):
-        from .authentication import CookieJWTAuthentication
         CookieJWTAuthentication._enforce_csrf(request)
-        response = super().post(request, *args, **kwargs)
+        # SimpleJWT already authenticated and loaded this user. Reuse it.
+        serializer = self.get_serializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as exc:
+            raise InvalidToken(exc.args[0]) from exc
+        response = Response(serializer.validated_data, status=status.HTTP_200_OK)
+        response['Cache-Control'] = 'no-store'
         if response.status_code == 200:
-            from rest_framework_simplejwt.tokens import AccessToken
-            token = AccessToken(response.data['access'])
-            user = User.objects.get(id=token['user_id'])
+            user = serializer.user
             if not user.is_active:
                 return Response(
                     {'detail': 'Your account is inactive. Please contact the administrator.'},
                     status=status.HTTP_403_FORBIDDEN
+                )
+            if request.headers.get('X-V2L-Portal') == 'admin' and user.role not in ('admin', 'super_admin'):
+                return Response(
+                    {'detail': 'Access denied. This portal is for admins only.'},
+                    status=status.HTTP_403_FORBIDDEN,
                 )
             # Build leader level info if applicable
             leader_level_info = None
@@ -66,7 +76,7 @@ class LoginView(TokenObtainPairView):
                     )
 
             response.set_cookie(
-                settings.SIMPLE_JWT['AUTH_COOKIE'],
+                portal_cookie_name(request, 'AUTH_COOKIE'),
                 response.data['access'],
                 max_age=int(settings.SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'].total_seconds()),
                 httponly=True,
@@ -75,7 +85,7 @@ class LoginView(TokenObtainPairView):
                 path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
             )
             response.set_cookie(
-                settings.SIMPLE_JWT['REFRESH_COOKIE'],
+                portal_cookie_name(request, 'REFRESH_COOKIE'),
                 response.data['refresh'],
                 max_age=int(settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds()),
                 httponly=True,
@@ -115,17 +125,17 @@ class RefreshCookieView(TokenRefreshView):
         if isinstance(data, dict) and not data.get('refresh'):
             kwargs['data'] = {
                 **data,
-                'refresh': self.request.COOKIES.get(settings.SIMPLE_JWT['REFRESH_COOKIE']),
+                'refresh': self.request.COOKIES.get(portal_cookie_name(self.request, 'REFRESH_COOKIE')),
             }
         return super().get_serializer(*args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        from .authentication import CookieJWTAuthentication
         CookieJWTAuthentication._enforce_csrf(request)
         response = super().post(request, *args, **kwargs)
+        response['Cache-Control'] = 'no-store'
         if response.status_code == 200:
             response.set_cookie(
-                settings.SIMPLE_JWT['AUTH_COOKIE'],
+                portal_cookie_name(request, 'AUTH_COOKIE'),
                 response.data['access'],
                 max_age=int(settings.SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'].total_seconds()),
                 httponly=True,
@@ -135,7 +145,7 @@ class RefreshCookieView(TokenRefreshView):
             )
             if 'refresh' in response.data:
                 response.set_cookie(
-                    settings.SIMPLE_JWT['REFRESH_COOKIE'],
+                    portal_cookie_name(request, 'REFRESH_COOKIE'),
                     response.data['refresh'],
                     max_age=int(settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds()),
                     httponly=True,
@@ -153,6 +163,7 @@ class CsrfCookieView(views.APIView):
 
     def get(self, request):
         response = Response({'detail': 'CSRF cookie set.'})
+        response['Cache-Control'] = 'no-store'
         response.set_cookie(
             settings.CSRF_COOKIE_NAME,
             get_token(request),
@@ -169,19 +180,24 @@ class LogoutView(views.APIView):
     authentication_classes = ()
 
     def post(self, request):
-        from .authentication import CookieJWTAuthentication
         CookieJWTAuthentication._enforce_csrf(request)
+        raw_token = request.COOKIES.get(
+            portal_cookie_name(request, 'REFRESH_COOKIE'),
+            request.data.get('refresh'),
+        )
         try:
-            token = RefreshToken(request.COOKIES.get(
-                settings.SIMPLE_JWT['REFRESH_COOKIE'],
-                request.data.get('refresh'),
-            ))
-            token.blacklist()
+            token = RefreshToken(raw_token) if raw_token else None
         except (KeyError, TypeError, ValueError, TokenError):
-            return Response({'detail': 'Invalid token.'}, status=status.HTTP_400_BAD_REQUEST)
+            # Missing, expired or already-blacklisted refresh token: there is
+            # no usable refresh session to revoke. Still remove both cookies.
+            token = None
+        if token is not None:
+            # Do not swallow database failures during revocation.
+            token.blacklist()
         response = Response({'detail': 'Logged out successfully.'})
-        response.delete_cookie(settings.SIMPLE_JWT['AUTH_COOKIE'], path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'])
-        response.delete_cookie(settings.SIMPLE_JWT['REFRESH_COOKIE'], path=settings.SIMPLE_JWT['REFRESH_COOKIE_PATH'])
+        response['Cache-Control'] = 'no-store'
+        response.delete_cookie(portal_cookie_name(request, 'AUTH_COOKIE'), path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'])
+        response.delete_cookie(portal_cookie_name(request, 'REFRESH_COOKIE'), path=settings.SIMPLE_JWT['REFRESH_COOKIE_PATH'])
         return response
 
 
@@ -213,8 +229,8 @@ class ChangePasswordView(views.APIView):
         for outstanding_token in OutstandingToken.objects.filter(user=user):
             BlacklistedToken.objects.get_or_create(token=outstanding_token)
         response = Response({'detail': 'Password updated successfully. Please sign in again.'})
-        response.delete_cookie(settings.SIMPLE_JWT['AUTH_COOKIE'], path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'])
-        response.delete_cookie(settings.SIMPLE_JWT['REFRESH_COOKIE'], path=settings.SIMPLE_JWT['REFRESH_COOKIE_PATH'])
+        response.delete_cookie(portal_cookie_name(request, 'AUTH_COOKIE'), path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'])
+        response.delete_cookie(portal_cookie_name(request, 'REFRESH_COOKIE'), path=settings.SIMPLE_JWT['REFRESH_COOKIE_PATH'])
         return response
 
 

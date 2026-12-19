@@ -1,6 +1,7 @@
 import re
 
 from rest_framework import serializers
+from core.email_validation import validate_registration_email
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
@@ -139,7 +140,7 @@ class ChangePasswordSerializer(serializers.Serializer):
 class CreateAdminSerializer(serializers.Serializer):
     """Used by Super Admin to create an Admin account."""
     full_name = serializers.CharField(max_length=150)
-    email = serializers.EmailField()
+    email = serializers.EmailField(max_length=254, validators=[validate_registration_email])
     mobile = serializers.CharField(max_length=25)
     password = serializers.CharField(write_only=True, validators=[validate_password])
     confirm_password = serializers.CharField(write_only=True)
