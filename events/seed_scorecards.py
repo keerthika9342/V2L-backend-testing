@@ -180,5 +180,9 @@ def build_scorecard(*, first, second, first_total, second_total, rosters, rng, l
                               bowlers=rosters[first]['bowlers'], total=second_total, finish_runs=finish, full_overs=overs) \
         if chase_win else _innings(rng, batting_team=second, bowling_team=first, batters=rosters[second]['batters'],
                                    bowlers=rosters[first]['bowlers'], total=second_total, full_overs=overs)
-    return {'current_innings': 2, 'target': target, 'winner_team': None, 'result_text': None, 'max_overs': overs,
+    # Seed a coherent toss: whoever bats first either won the toss and chose to bat, or lost it and was put in.
+    toss_winner = rng.choice([first, second])
+    toss = {'winner_team': toss_winner, 'decision': cricket.TOSS_BAT if toss_winner == first else cricket.TOSS_BOWL,
+            'batting_first_team': first}
+    return {'toss': toss, 'current_innings': 2, 'target': target, 'winner_team': None, 'result_text': None, 'max_overs': overs,
             'tournament_level': level_label, 'innings': {'1': first_innings, '2': second_innings}}

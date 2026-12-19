@@ -2429,16 +2429,23 @@ def _validate_live_ball_players(match, innings, request_data, event):
 
 
 class MatchCricketInitView(_MatchCricketBaseView):
-    """Starts ball-by-ball scoring on a Live match: which team bats
-    first, and the opening striker/non-striker/bowler names."""
+    """Starts ball-by-ball scoring on a Live match.
+
+    The toss comes first: the scorer says which team won it (``toss_winner``)
+    and whether that team chose to ``bat`` or ``bowl`` (``toss_decision``).
+    Who bats first is *derived* from that — it is never picked directly —
+    and then the opening striker / non-striker / bowler are validated
+    against the derived batting and bowling sides."""
 
     def post(self, request, pk):
         match, err = self.get_match(request, pk)
         if err:
             return err
 
+        if (match.scorecard or {}).get('innings'):
+            return Response({'detail': 'Scoring has already started for this match.'}, status=status.HTTP_400_BAD_REQUEST)
+
         data = request.data
-        batting_team = data.get('batting_team')
         tournament_level = (data.get('tournament_level') or '').strip()
         raw_overs = data.get('max_overs')
         # The admin assigns overs / level on the tournament — those win over
@@ -2450,17 +2457,26 @@ class MatchCricketInitView(_MatchCricketBaseView):
         if match.ladder_level:
             # Ladder matches are labelled with their ladder level ("Taluk Level" ...).
             tournament_level = ladder.level_label(match.ladder_level)
+
+        # ── Toss ──────────────────────────────────────────────────────────
+        raw_winner = data.get('toss_winner')
+        toss_decision = (data.get('toss_decision') or '').strip().lower()
+        if raw_winner in (None, '') or not toss_decision:
+            return Response({'detail': 'Record the toss first: which team won it, and whether they chose to bat or bowl.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            batting_team = int(batting_team)
+            toss_winner = int(raw_winner)
         except (TypeError, ValueError):
-            return Response({'detail': 'batting_team must be one of the two teams in this match.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'toss_winner must be one of the two teams in this match.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            batting_team, bowling_team = cricket.resolve_toss(match.team_a_id, match.team_b_id, toss_winner, toss_decision)
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             max_overs = int(raw_overs)
         except (TypeError, ValueError):
             return Response({'detail': 'Select a valid number of overs for this match.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        if batting_team not in (match.team_a_id, match.team_b_id):
-            return Response({'detail': 'batting_team must be one of the two teams in this match.'}, status=status.HTTP_400_BAD_REQUEST)
         if max_overs < 1 or max_overs > 100:
             return Response({'detail': 'Overs must be between 1 and 100.'}, status=status.HTTP_400_BAD_REQUEST)
         # A level fixed by the ladder or by the admin on the tournament is already decided; otherwise the scorer's
@@ -2469,7 +2485,6 @@ class MatchCricketInitView(_MatchCricketBaseView):
         if not level_is_fixed and tournament_level not in cricket.TOURNAMENT_LEVELS:
             return Response({'detail': f'tournament_level must be one of: {", ".join(cricket.TOURNAMENT_LEVELS)}.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        bowling_team = match.team_b_id if batting_team == match.team_a_id else match.team_a_id
         try:
             striker, non_striker, bowler = _validate_lineup(match, batting_team, data)
         except ValueError as e:
@@ -2486,6 +2501,8 @@ class MatchCricketInitView(_MatchCricketBaseView):
             bowler.user.full_name,
             max_overs=max_overs,
             tournament_level=tournament_level,
+            toss_winner_team=toss_winner,
+            toss_decision=toss_decision,
         )
         return Response(MatchSerializer(match, context={'request': request}).data | {'cricket': summary})
 

@@ -507,6 +507,8 @@ def summarize(match):
         'result_text': sc.get('result_text'),
         'max_overs': sc.get('max_overs'),
         'tournament_level': sc.get('tournament_level'),
+        'toss': sc.get('toss'),
+        'toss_text': toss_text(match, sc.get('toss')),
         'innings': {},
     }
 
@@ -763,6 +765,35 @@ def undo_last_ball(match):
     return summarize(match)
 
 
+TOSS_BAT = 'bat'
+TOSS_BOWL = 'bowl'
+TOSS_DECISIONS = (TOSS_BAT, TOSS_BOWL)
+
+
+def resolve_toss(team_a_id, team_b_id, winner_team_id, decision):
+    """Who bats first, given the toss. Returns (batting_team_id, bowling_team_id).
+
+    The toss winner chooses to bat or bowl: choosing "bat" means the winner
+    bats first; choosing "bowl" means the *other* team bats first.
+    """
+    if winner_team_id not in (team_a_id, team_b_id):
+        raise ValueError('The toss winner must be one of the two teams in this match.')
+    if decision not in TOSS_DECISIONS:
+        raise ValueError('The toss winner must choose to bat or to bowl.')
+    other = team_b_id if winner_team_id == team_a_id else team_a_id
+    return (winner_team_id, other) if decision == TOSS_BAT else (other, winner_team_id)
+
+
+def toss_text(match, toss=None):
+    """"Team A won the toss and elected to bat" — or None if no toss was recorded."""
+    toss = toss if toss is not None else (match.scorecard or {}).get('toss')
+    if not toss:
+        return None
+    winner = match.team_a if toss.get('winner_team') == match.team_a_id else match.team_b
+    verb = 'bat' if toss.get('decision') == TOSS_BAT else 'bowl'
+    return f'{winner.name} won the toss and elected to {verb}'
+
+
 def init_scorecard(
     match,
     batting_team_id,
@@ -775,8 +806,15 @@ def init_scorecard(
     bowler,
     max_overs,
     tournament_level,
+    toss_winner_team=None,
+    toss_decision=None,
 ):
     match.scorecard = {
+        'toss': {
+            'winner_team': toss_winner_team,
+            'decision': toss_decision,
+            'batting_first_team': batting_team_id,
+        } if toss_winner_team is not None else None,
         'current_innings': 1,
         'target': None,
         'winner_team': None,
