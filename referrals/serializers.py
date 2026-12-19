@@ -1,3 +1,5 @@
+import re
+
 from rest_framework import serializers
 from core.email_validation import validate_registration_email
 from django.contrib.auth import get_user_model
@@ -10,6 +12,7 @@ User = get_user_model()
 class ReferralRequestCreateSerializer(serializers.ModelSerializer):
     """Used when a referred user submits their registration form."""
     email = serializers.EmailField(max_length=254, validators=[validate_registration_email])
+    mobile = serializers.CharField(max_length=25, trim_whitespace=False)
     password = serializers.CharField(write_only=True, required=True)
     confirm_password = serializers.CharField(write_only=True, required=True)
     referrer_code = serializers.CharField(write_only=True, required=True)
@@ -54,6 +57,8 @@ class ReferralRequestCreateSerializer(serializers.ModelSerializer):
         return value
 
     def validate_mobile(self, value):
+        if not re.fullmatch(r'[6-9][0-9]{9}', value):
+            raise serializers.ValidationError('Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.')
         if User.objects.filter(mobile=value).exists():
             raise serializers.ValidationError('This mobile number is already registered.')
         return value

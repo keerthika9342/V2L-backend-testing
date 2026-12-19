@@ -141,7 +141,7 @@ class CreateAdminSerializer(serializers.Serializer):
     """Used by Super Admin to create an Admin account."""
     full_name = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=254, validators=[validate_registration_email])
-    mobile = serializers.CharField(max_length=25)
+    mobile = serializers.CharField(max_length=25, trim_whitespace=False)
     password = serializers.CharField(write_only=True, validators=[validate_password])
     confirm_password = serializers.CharField(write_only=True)
     area = serializers.IntegerField(required=False, allow_null=True)
@@ -162,10 +162,8 @@ class CreateAdminSerializer(serializers.Serializer):
         return value
 
     def validate_mobile(self, value):
-        digits = re.sub(r'\D', '', value or '')
-        if digits.startswith('91') and len(digits) == 12:
-            digits = digits[2:]
-        if not re.fullmatch(r'[6-9]\d{9}', digits):
+        digits = value
+        if not re.fullmatch(r'[6-9][0-9]{9}', digits):
             raise serializers.ValidationError(
                 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210).'
             )
