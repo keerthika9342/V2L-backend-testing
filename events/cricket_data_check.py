@@ -24,7 +24,7 @@ def verify(event_id=None, description=None):
 
     # 1. the level chain
     for s in series:
-        if s.hierarchy_level != 'district' and s.finalized_at and (s.next_series_id is None or s.next_series_id not in ids):
+        if s.hierarchy_level != 'district' and s.qualifications_out.exists() and (s.next_series_id is None or s.next_series_id not in ids):
             issues.append(f'{s.name}: not linked to a next-level tournament')
         elif s.next_series_id and s.next_series_id in ids and LEVELS.index(s.next_series.hierarchy_level) != LEVELS.index(s.hierarchy_level) + 1:
             issues.append(f'{s.name}: next level is {s.next_series.hierarchy_level}, expected the following level')
@@ -63,13 +63,17 @@ def verify(event_id=None, description=None):
             issues.append(f'qualification {q.id}: {q.source_series.name} does not lead to {q.target_series.name}')
     # (a team that enters a higher level without a qualification record is allowed: it is shown as "Direct Entry")
 
-    # 3b. closed level tournaments sent exactly their Top 4 (the District winner is the champion)
-    for s in series:
-        if s.finalized_at and s.hierarchy_level != 'district':
-            quota = min(s.qualification_count or 4, sum(1 for e in entries if e.series_id == s.id))
-            sent = sum(1 for q in quals if q.source_series_id == s.id)
-            if sent != quota:
-                issues.append(f'{s.name}: closed but {sent} team(s) qualified instead of the Top {quota}')
+    # 3b. new points promotions must have the correct source flag and carry-forward record.
+    # Legacy finalized qualifications are retained, not retroactively rescored.
+    entry_by_key = {(e.series_id, e.team_id): e for e in entries}
+    for q in quals:
+        src = entry_by_key.get((q.source_series_id, q.team_id))
+        dst = entry_by_key.get((q.target_series_id, q.team_id))
+        if not src or not dst:
+            continue
+        carried = [h for h in dst.history if h.get('event') == 'points_carried' and h.get('from') == q.source_series_id]
+        if carried and (not src.qualified_at or len(carried) != 1 or carried[0].get('points') != src.points):
+            issues.append(f'qualification {q.id}: inconsistent carried points or promotion marker')
 
     # 4. every team's history opens
     try:

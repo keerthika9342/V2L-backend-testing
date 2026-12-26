@@ -1464,8 +1464,8 @@ class LadderOverviewView(APIView):
         ladder.expire_stale(series)
         data = ladder.overview_payload(series)
         data['rules'] = {
-            'top_four_size': series.top_rank_cutoff, 'ticket_limit': series.ticket_limit,
-            'tickets_unlimited': series.ticket_limit is None, 'upset_multiplier': series.upset_multiplier,
+            'top_four_size': ladder.top_cutoff(series), 'ticket_limit': ladder.ticket_limit_for(series),
+            'tickets_unlimited': ladder.ticket_limit_for(series) is None, 'upset_multiplier': series.upset_multiplier,
             'rematch_cooldown_days': series.rematch_cooldown_days,
             'challenge_expiry_hours': series.challenge_expiry_hours,
             'points_for_win': series.points_for_win, 'points_for_tie': series.points_for_tie,
@@ -1617,7 +1617,7 @@ class TeamLadderTournamentsView(APIView):
 
         for entry in LadderEntry.objects.filter(team=team, series__ladder_enabled=True).select_related('series'):
             joined_ids.add(entry.series_id)
-            out.append(row(entry.series, 'joined', entry.level))
+            out.append(row(entry.series, 'promoted' if ladder.is_promoted(entry) else 'joined', entry.level))
         for reg in TournamentTeamRegistration.objects.filter(team=team).exclude(series_id__in=joined_ids).select_related('series'):
             if reg.status != TournamentTeamRegistration.STATUS_APPROVED:
                 out.append(row(reg.series, reg.status))

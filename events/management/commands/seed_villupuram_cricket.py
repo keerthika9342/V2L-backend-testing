@@ -10,11 +10,11 @@ fixtures -> completed matches -> points table -> qualification), on the REAL Dis
 Taluk -> Village rows already in your database (the command never creates or edits geography).
 
   Village Level   one tournament per taluk; teams from 12 different villages of that taluk play each other
-                  (single round robin).  Top 4 qualify.
-  Taluk Level     the 4 qualified teams play a round robin.  Top 4 qualify.
-  Revenue Div.    all taluk qualifiers of the division play a round robin.  Top 4 qualify.
+                  (matches between active teams).  Teams reaching 10 cumulative points qualify.
+  Taluk Level     qualified teams play until reaching 20 cumulative points.
+  Revenue Div.    qualified teams play until reaching 30 cumulative points.
   District Level  the division qualifiers play a round robin.  The table winner is the District Champion.
-  Every level is finalized by the admin (the command does it for you) - only then do teams move up.
+  Teams move up immediately when eligible. The command closes the lower levels after playing active teams.
 
 Cleaning (default, scoped - never touches geography, real users, or tournaments this command did not create):
   * the old demo tournaments: "Seeded Demo - Tamil Nadu Cricket", the earlier Viluppuram test flow, and
@@ -91,7 +91,7 @@ class Command(BaseCommand):
                                  '"Tamil Nadu Cricket Championship") with its matches/points. Teams and users are kept.')
         parser.add_argument('--stop-at', choices=['village', 'taluk', 'revenue_division', 'district'],
                             help='Build and play everything up to and including this level but leave that level OPEN '
-                                 '(not finalized), so you can finalize it yourself as admin and watch teams move up.')
+                                 '(not finalized), so you can inspect promotions before closing that level.')
         parser.add_argument('--dry-run', action='store_true', help='Report what would be removed and built; change nothing.')
 
     # ------------------------------------------------------------------
@@ -119,11 +119,15 @@ class Command(BaseCommand):
             self._remove_legacy_series()
         self.made = {'teams': 0, 'users': 0, 'matches': 0}
         self.stop_at = opts['stop_at']
-        lt.AUTO_QUALIFY = not self.stop_at        # a --stop-at run must leave the next level for the admin to finalize
+        old_auto = lt.AUTO_QUALIFY
+        lt.AUTO_QUALIFY = not self.stop_at        # District auto-finalization only
         self.final_series = []
-        self._build()
-        self._summary()
-        self._verify()
+        try:
+            self._build()
+            self._summary()
+            self._verify()
+        finally:
+            lt.AUTO_QUALIFY = old_auto
 
     # ------------------------------------------------------------------ geography
     def _district(self):
@@ -355,7 +359,7 @@ class Command(BaseCommand):
             lt.review_registration(reg.id, self.actor, False)
 
     def _entries(self, series):
-        return [e.team for e in sorted(LadderEntry.objects.filter(series=series).select_related('team'), key=lambda e: e.id)]
+        return [e.team for e in sorted(ladder.active_entries(series), key=lambda e: e.id)]
 
     def _strength(self, series, team):
         return 0.55 + random.Random(f'str-{series.hierarchy_level}-{team.name}').random()
@@ -377,7 +381,9 @@ class Command(BaseCommand):
         """Admin fixes each match, then it is scored ball by ball (real player figures) and completed."""
         level_label = ladder.level_label(series.hierarchy_level)
         for k, (a, b) in enumerate(pairs):
-            rng = random.Random(f'm-{series.name}-{a.name}-{b.name}')
+            if ladder.active_entries(series, team_id__in=[a.id, b.id]).count() != 2:
+                continue  # already promoted while this round was being played
+            rng = random.Random(f'm-{series.name}-{a.name}-{b.name}-{Match.objects.filter(series=series).count()}')
             sa, sb = self._strength(series, a), self._strength(series, b)
             a_wins = rng.random() < sa / (sa + sb)
             win = rng.randint(88, 142)
@@ -402,13 +408,21 @@ class Command(BaseCommand):
             self.made['matches'] += 1
 
     def _round_robin(self, series, start, per_day=2):
-        if Match.objects.filter(series=series).exists():
+        series.refresh_from_db()
+        if series.finalized_at:
             return
-        teams = self._entries(series)
-        if len(teams) < 2:
-            raise CommandError(f'"{series.name}" has only {len(teams)} team - a points table needs at least two. '
-                               'Every revenue division must have at least two taluks.')
-        self._play(series, list(itertools.combinations(teams, 2)), start, per_day)
+        if series.hierarchy_level == 'district':
+            if not Match.objects.filter(series=series).exists():
+                self._play(series, list(itertools.combinations(self._entries(series), 2)), start, per_day)
+            return
+        # Demonstration: allow admin-arranged repeat matches until fewer than two active teams remain.
+        # Bound the loop, so a custom zero-points rule cannot cause an infinite seed run.
+        for round_index in range(30):
+            teams = self._entries(series)
+            if len(teams) < 2:
+                break
+            self._play(series, list(itertools.combinations(teams, 2)),
+                       start + datetime.timedelta(days=round_index * 7), per_day)
 
     def _mark(self, series, qualifiers):
         series.refresh_from_db()
@@ -452,10 +466,10 @@ class Command(BaseCommand):
         # Village Level: round robin, top 4 -> Taluk Level
         for series in village_series:
             self._round_robin(series, VILLAGE_START, per_day=6)
-        if self._stopped('village', 'village level played - NOT finalized yet (finalize each tournament as admin)'):
+        if self._stopped('village', 'village level played - NOT closed yet (eligible teams already promoted)'):
             return
         taluk_series = self._finalize_all(village_series, QUALIFIERS['taluk'])
-        self.stdout.write('  village level: finalized, top 4 of every taluk moved to the Taluk Level')
+        self.stdout.write('  village level: closed, teams reaching 10 points moved to the Taluk Level')
 
         # Taluk Level: round robin, top 4 -> Revenue Division Level
         for series in taluk_series:
@@ -463,7 +477,7 @@ class Command(BaseCommand):
         if self._stopped('taluk', 'taluk level played - NOT finalized yet'):
             return
         division_series = self._finalize_all(taluk_series, QUALIFIERS['revenue_division'])
-        self.stdout.write('  taluk level: finalized, top 4 of every taluk moved to the Revenue Division Level')
+        self.stdout.write('  taluk level: closed, teams reaching 20 points moved to the Revenue Division Level')
 
         # Revenue Division Level: round robin, top 4 -> District Level
         for series in division_series:
@@ -471,7 +485,7 @@ class Command(BaseCommand):
         if self._stopped('revenue_division', 'revenue division level played - NOT finalized yet'):
             return
         district_series = self._finalize_all(division_series, QUALIFIERS['district'])
-        self.stdout.write('  revenue division level: finalized, top 4 of each division moved to the District Level')
+        self.stdout.write('  revenue division level: closed, teams reaching 30 points moved to the District Level')
 
         # District Level: round robin; the winner of the table is the District Champion (last level)
         for series in district_series:
@@ -489,7 +503,7 @@ class Command(BaseCommand):
         return True
 
     def _finalize_all(self, series_list, next_qualifiers):
-        """Admin finalizes each tournament: the top N move to the next-level tournament (created when missing)."""
+        """Admin finalizes each tournament: eligible teams have already moved to the next-level tournament."""
         targets = {}
         for series in series_list:
             target = self._qualify(series, next_qualifiers)

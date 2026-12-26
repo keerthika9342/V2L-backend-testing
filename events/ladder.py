@@ -71,6 +71,37 @@ DEFAULT_TARGETS = {
 }
 
 
+AREA_PROMOTION_TARGETS = {'village': 10, 'taluk': 20, 'revenue_division': 30}
+AREA_TICKET_DEFAULT = 3
+
+
+def is_area(series):
+    return series.hierarchy_level in AREA_LEVELS_ORDER
+
+
+def lock_area_event(series):
+    if is_area(series):
+        from .models import Event
+        Event.objects.select_for_update().get(pk=series.event_id)
+
+
+def top_cutoff(series):
+    return 4 if is_area(series) else series.top_rank_cutoff
+
+
+def ticket_limit_for(series):
+    return AREA_TICKET_DEFAULT if is_area(series) and series.ticket_limit is None else series.ticket_limit
+
+
+def is_promoted(entry):
+    return is_area(entry.series) and entry.level != 'district' and entry.qualified_at is not None
+
+
+def active_entries(series, **filters):
+    qs = _entries(series, **filters)
+    return qs.filter(qualified_at__isnull=True) if is_area(series) and series.hierarchy_level != 'district' else qs
+
+
 class LadderError(Exception):
     """A rule of the ladder was broken.  ``str(error)`` is shown to the user."""
 
@@ -138,6 +169,8 @@ def ensure_level_rules(series: TournamentSeries, targets: Optional[dict] = None)
     merged = {lvl: (current[lvl].target_points if lvl in current else DEFAULT_TARGETS[lvl]) for lvl in LEVELS}
     if targets:
         merged.update({k: v for k, v in targets.items() if k in LEVELS})
+    if is_area(series):
+        merged = dict(DEFAULT_TARGETS)
     merged = validate_targets(merged)
     for level, value in merged.items():
         rule = current.get(level)
@@ -151,7 +184,7 @@ def ensure_level_rules(series: TournamentSeries, targets: Optional[dict] = None)
 
 def targets_for(series: TournamentSeries) -> dict:
     rules = {r.level: r.target_points for r in series.level_rules.all()}
-    return {lvl: rules.get(lvl, DEFAULT_TARGETS[lvl]) for lvl in LEVELS}
+    return dict(DEFAULT_TARGETS) if is_area(series) else {lvl: rules.get(lvl, DEFAULT_TARGETS[lvl]) for lvl in LEVELS}
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -243,7 +276,7 @@ def pool_entries(series, level: str, location_id, zmap: Optional[dict] = None) -
     """Ranked entries of one pool (one location at one level)."""
     zmap = zmap if zmap is not None else zone_map()
     result = []
-    for entry in _entries(series, level=level):
+    for entry in active_entries(series, level=level):
         loc = loc_in(series, entry.village, level, zmap)
         if loc is not None and loc[0] == location_id:
             result.append(entry)
@@ -269,11 +302,9 @@ def rank_in_pool(entry: LadderEntry, pool: Optional[list] = None, zmap=None) -> 
 def is_top_four(series: TournamentSeries, rank: Optional[int]) -> bool:
     if rank is None:
         return False
-    if series.hierarchy_level and series.hierarchy_level != 'state':      # area tournaments: the qualifiers
-        if series.hierarchy_level == 'district':                              # last level: only the champion
-            return rank <= 1
-        return rank <= (series.qualification_count or series.top_rank_cutoff)
-    return rank <= series.top_rank_cutoff
+    if series.hierarchy_level and not is_area(series) and series.hierarchy_level != 'state':
+        return 1 <= rank <= (series.qualification_count or series.top_rank_cutoff)
+    return 1 <= rank <= top_cutoff(series)
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -281,9 +312,10 @@ def is_top_four(series: TournamentSeries, rank: Optional[int]) -> bool:
 # ──────────────────────────────────────────────────────────────────────────
 
 def ticket_info(series: TournamentSeries, entry: LadderEntry) -> dict:
-    unlimited = series.ticket_limit is None
-    remaining = None if unlimited else max(series.ticket_limit - entry.tickets_used, 0)
-    return {'unlimited': unlimited, 'limit': series.ticket_limit,
+    limit = ticket_limit_for(series)
+    unlimited = limit is None
+    remaining = None if unlimited else max(limit - entry.tickets_used, 0)
+    return {'unlimited': unlimited, 'limit': limit,
             'used': entry.tickets_used, 'remaining': remaining}
 
 
@@ -391,6 +423,8 @@ def evaluate_challenge(series, challenger_team, opponent_team, *, zmap=None, poo
         return fail(f'"{challenger_team.name}" has not joined this tournament yet.', 'not_joined')
     if them is None:
         return fail(f'"{opponent_team.name}" has not joined this tournament yet.', 'opponent_not_joined')
+    if is_promoted(me) or is_promoted(them):
+        return fail('A promoted team must play in its new tournament.', 'promoted')
     if me.level != them.level:
         return fail(f'"{opponent_team.name}" is at {level_label(them.level)}, your team is at '
                     f'{level_label(me.level)}. Teams only play on the same level.', 'level')
@@ -448,8 +482,8 @@ def evaluate_challenge(series, challenger_team, opponent_team, *, zmap=None, poo
     if ticket_required:
         info = ticket_info(series, me)
         if check_ticket and not info['unlimited'] and info['remaining'] <= 0:
-            return fail(f'You are outside the top {series.top_rank_cutoff} and have no tickets left to challenge '
-                        f'a top-{series.top_rank_cutoff} team.', 'no_ticket', ticket_required=True, **base)
+            return fail(f'You are outside the top {top_cutoff(series)} and have no tickets left to challenge '
+                        f'a top-{top_cutoff(series)} team.', 'no_ticket', ticket_required=True, **base)
     return ChallengeCheck(True, ticket_required=ticket_required, **base)
 
 
@@ -458,6 +492,8 @@ def create_challenge(series, challenger_team, opponent_team, user, *, message=''
                      proposed_date=None, proposed_time=None) -> ChallengeRequest:
     if challenger_team.team_leader_id != user.id and not user.is_admin:
         raise LadderError('Only the team leader can send a challenge on behalf of the team.', 'forbidden')
+    lock_area_event(series)
+    series.refresh_from_db()
     expire_stale(series)
     # Lock both rows so two simultaneous challenges cannot both spend the last ticket.
     list(LadderEntry.objects.select_for_update().filter(series=series, team__in=[challenger_team, opponent_team]))
@@ -493,10 +529,12 @@ def create_challenge(series, challenger_team, opponent_team, user, *, message=''
     return challenge
 
 
+@transaction.atomic
 def expire_stale(series: TournamentSeries) -> int:
     """Close pending challenges nobody answered in time (ticket refunded)."""
+    lock_area_event(series)
     now = timezone.now()
-    stale = list(ChallengeRequest.objects.filter(
+    stale = list(ChallengeRequest.objects.select_for_update(of=('self',)).filter(
         ladder_series=series, status=ChallengeRequest.STATUS_PENDING, expires_at__isnull=False, expires_at__lt=now,
     ).select_related('challenger_team__team_leader', 'opponent_team'))
     for challenge in stale:
@@ -526,8 +564,11 @@ def _close(challenge: ChallengeRequest, reason: str, *, note='', decided_by=None
 
 
 def _locked_open_challenge(pk) -> ChallengeRequest:
-    challenge = ChallengeRequest.objects.select_for_update().get(pk=pk)
-    return challenge
+    series_id = ChallengeRequest.objects.filter(pk=pk).values_list('ladder_series_id', flat=True).first()
+    series = TournamentSeries.objects.filter(pk=series_id).first() if series_id else None
+    if series is not None:
+        lock_area_event(series)
+    return ChallengeRequest.objects.select_for_update().get(pk=pk)
 
 
 def accept_challenge(challenge_id: int, user) -> Match:
@@ -577,6 +618,20 @@ def _accept_challenge(challenge_id: int, user) -> Match:
         raise LadderError(f'"{challenge.challenger_team.name}" already has a match waiting to be played.', 'busy')
     if has_unplayed_match(series, opponent.id):
         raise LadderError('Your team already has a match waiting to be played. Finish it before accepting another.', 'busy')
+
+    # Recheck ticket eligibility when ranks have changed while awaiting acceptance.
+    if is_area(series) and check.ticket_required and not challenge.ticket_consumed:
+        entry = LadderEntry.objects.get(series=series, team_id=challenge.challenger_team_id)
+        if ticket_info(series, entry)['remaining'] == 0:
+            raise _dead('The challenger now needs a ticket and has none left.', 'no_ticket', 'cancelled',
+                        'Ranking changed and no direct battle ticket is available.')
+        LadderEntry.objects.filter(pk=entry.pk).update(tickets_used=F('tickets_used') + 1)
+        challenge.ticket_consumed = True
+    elif is_area(series) and not check.ticket_required and challenge.ticket_consumed:
+        _refund_ticket(challenge)
+    if is_area(series):
+        challenge.ticket_required = check.ticket_required
+        challenge.save(update_fields=['ticket_required', 'ticket_consumed'])
 
     event = challenge.event
     match = Match.objects.create(
@@ -742,6 +797,9 @@ def apply_match_result(match: Match):
         if m.ladder_processed_at or m.status != Match.STATUS_COMPLETED:
             return None
         series = m.series
+        if is_area(series):
+            lock_area_event(series)
+            series = TournamentSeries.objects.select_for_update().get(pk=series.pk)
         entries = {e.team_id: e for e in LadderEntry.objects.select_for_update().filter(
             series=series, team_id__in=[m.team_a_id, m.team_b_id])}
         if len(entries) != 2:
@@ -811,8 +869,15 @@ def apply_match_result(match: Match):
             _notify(entry.team.team_leader, Notification.TYPE_EVENT_CHALLENGE_APPROVED, 'Your team moved up!',
                     f'"{entry.team.name}" reached {entry.points} points and moved from {level_label(before)} '
                     f'to {level_label(entry.level)}.')
-        if series.hierarchy_level and not series.finalized_at:
-            from . import level_tournaments            # lazy: level_tournaments imports this module
+        if is_area(series) and not series.finalized_at:
+            from . import level_tournaments
+            # Promotion is part of the same transaction as awarding points.
+            if series.hierarchy_level in AREA_PROMOTION_TARGETS:
+                level_tournaments.promote_ready(series, source_match=m)
+            else:
+                transaction.on_commit(lambda: level_tournaments.maybe_auto_qualify(series))
+        elif series.hierarchy_level and not series.finalized_at:
+            from . import level_tournaments
             transaction.on_commit(lambda: level_tournaments.maybe_auto_qualify(series))
         return m
 
@@ -820,7 +885,10 @@ def apply_match_result(match: Match):
 @transaction.atomic
 def recalculate(series: TournamentSeries) -> int:
     """Re-check every team against the current targets / zones (admin tool)."""
-    if series.hierarchy_level:      # level tournaments are qualified by the admin, never promoted by points
+    if is_area(series):
+        from . import level_tournaments
+        return len(level_tournaments.promote_ready(series))
+    if series.hierarchy_level:
         return 0
     rule_targets, zmap, moved = targets_for(series), zone_map(), 0
     for entry in LadderEntry.objects.select_for_update(of=('self',)).filter(series=series).select_related('village__taluk__revenue_division__district'):
@@ -886,7 +954,7 @@ def _row(series, entry, rank, targets, zmap):
     division = taluk.revenue_division
     district = division.district
     zone = zmap.get(district.id)
-    target = targets[entry.level]
+    target = 0 if is_area(series) and entry.level == 'district' else targets[entry.level]
     return {
         'entry': entry.id, 'rank': rank, 'team': entry.team_id, 'team_name': entry.team.name,
         'team_leader_name': entry.team.team_leader.full_name,
@@ -894,12 +962,13 @@ def _row(series, entry, rank, targets, zmap):
         'points': entry.points, 'target': target, 'points_to_target': max(target - entry.points, 0),
         'played': entry.played, 'won': entry.won, 'lost': entry.lost, 'tied': entry.tied,
         'no_result': entry.no_result, 'nrr': entry.nrr,
-        'top_four': is_top_four(series, rank),
+        'top_four': not is_promoted(entry) and is_top_four(series, rank),
+        'promoted': is_promoted(entry),
         'state_qualified': entry.qualified_at is not None,
         'tickets': ticket_info(series, entry),
         'village': village.name, 'taluk': taluk.name, 'revenue_division': division.name,
         'district': district.name, 'zone': zone[1] if zone else None,
-        'waiting_for_zone': entry.level == 'district' and zone is None and entry.points >= targets['district'],
+        'waiting_for_zone': not is_area(series) and entry.level == 'district' and zone is None and entry.points >= targets['district'],
     }
 
 
@@ -934,12 +1003,12 @@ def _chain_standings_payload(series, zmap, level=None, location_id=None, max_poo
                         key=lambda s: ((series_place(s)[1] if series_place(s) else s.name), s.stage == 'final')):
             if location_id is not None and s.id != location_id:
                 continue
-            ranked = rank_entries(list(_entries(s)))
+            ranked = rank_entries(list(active_entries(s)))
             place = series_place(s)
             targets = targets_for(s)
             is_final = lvl == 'district'                       # last level: the table winner is the champion
             pools.append({'location_id': s.id, 'location_name': place[1] if place else s.name,
-                          'size': len(ranked), 'series': s.id, 'series_name': s.name, 'closed': bool(s.finalized_at),
+                          'size': len(ranked), 'promoted_count': _entries(s, qualified_at__isnull=False).count() if not is_final else 0, 'series': s.id, 'series_name': s.name, 'closed': bool(s.finalized_at),
                           'is_final': is_final, 'qualification_count': 1 if is_final else s.qualification_count,
                           'next_series_name': s.next_series.name if s.next_series_id else None,
                           'next_level_display': (None if is_final else level_label(AREA_LEVELS_ORDER[AREA_LEVELS_ORDER.index(lvl) + 1])),
@@ -947,9 +1016,9 @@ def _chain_standings_payload(series, zmap, level=None, location_id=None, max_poo
         total = len(pools)
         if max_pools is not None:
             pools = pools[:max_pools]
-        out.append({'level': lvl, 'level_display': level_label(lvl), 'target_points': targets_for(series)[lvl],
+        out.append({'level': lvl, 'level_display': level_label(lvl), 'target_points': 0 if lvl == 'district' else targets_for(series)[lvl],
                     'teams_count': sum(p['size'] for p in pools), 'total_pools': total, 'pools': pools})
-    return {'series': series.id, 'top_four_size': series.top_rank_cutoff, 'levels': out}
+    return {'series': series.id, 'top_four_size': top_cutoff(series), 'levels': out}
 
 
 def standings_payload(series: TournamentSeries, level: Optional[str] = None, location_id: Optional[int] = None,
@@ -992,14 +1061,19 @@ def my_entry_payload(series: TournamentSeries, team: Team) -> Optional[dict]:
     zmap, targets = zone_map(), targets_for(series)
     pool = pool_of(entry, zmap)
     rank, size = rank_in_pool(entry, pool, zmap)
-    row = _row(series, entry, rank, targets, zmap)
+    promoted = is_promoted(entry)
+    row = _row(series, entry, 0 if promoted else rank, targets, zmap)
+    if promoted:
+        move = series.qualifications_out.filter(team=team).order_by('-id').first()
+        row['promoted_to_series'] = move.target_series_id if move else series.next_series_id
     loc = loc_in(series, entry.village, entry.level, zmap)
     v = entry.village
     row['location'] = team_location(entry.team, v, entry.level)
-    row.update({'pool_size': size, 'location_id': loc[0] if loc else None,
+    upcoming = None if is_area(series) and entry.level == 'district' else next_level(entry.level)
+    row.update({'pool_size': size, 'location_id': series.id if is_area(series) else (loc[0] if loc else None),
                 'location_name': loc[1] if loc else None,
-                'next_level': next_level(entry.level),
-                'next_level_display': level_label(next_level(entry.level)) if next_level(entry.level) else None,
+                'next_level': upcoming,
+                'next_level_display': level_label(upcoming) if upcoming else None,
                 'has_unplayed_match': has_unplayed_match(series, team.id)})
     return row
 
@@ -1007,7 +1081,7 @@ def my_entry_payload(series: TournamentSeries, team: Team) -> Optional[dict]:
 def opponent_options(series: TournamentSeries, team: Team) -> list:
     """Everyone in the team's pool with whether (and how) it can be challenged."""
     me = _entries(series, team=team).first()
-    if me is None:
+    if me is None or is_promoted(me):
         return []
     zmap = zone_map()
     pool = pool_of(me, zmap)
@@ -1045,12 +1119,12 @@ def team_location(team, village, level='') -> dict:
 def overview_payload(series: TournamentSeries) -> dict:
     targets = targets_for(series)
     counts = {lvl: 0 for lvl in LEVELS}
-    for level in LadderEntry.objects.filter(series=series).values_list('level', flat=True):
+    for level in active_entries(series).values_list('level', flat=True):
         counts[level] += 1
     matches = Match.objects.filter(series=series).exclude(ladder_level='')
     return {
         'series': series.id, 'name': series.name, 'finalized': bool(series.finalized_at),
-        'levels': [{'level': lvl, 'label': level_label(lvl), 'target_points': targets[lvl],
+        'levels': [{'level': lvl, 'label': level_label(lvl), 'target_points': 0 if is_area(series) and lvl == 'district' else targets[lvl],
                     'teams': counts[lvl]} for lvl in (AREA_LEVELS if series.hierarchy_level else LEVELS)],
         'teams_total': sum(counts.values()),
         'matches_total': matches.exclude(status=Match.STATUS_CANCELLED).count(),

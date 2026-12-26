@@ -133,12 +133,13 @@ def _journey(team, matches):
                            'note': note, 'entry_type': None, 'entry_display': None, 'is_start': False})
             continue
         series = entry.series
-        ranked = ladder.rank_entries(list(ladder._entries(series)))
+        ranked = ladder.rank_entries(list(ladder.active_entries(series)))
         rank = next((i for i, e in enumerate(ranked, start=1) if e.id == entry.id), None)
         last = lv == 'district'
         closed = bool(series.finalized_at)
-        quota = 1 if last else (series.qualification_count or 4)
         qual_out = went_to.get(series.id)
+        if qual_out is not None:
+            rank = qual_out.source_rank
         if closed and last and rank == 1:
             status, status_display = 'champion', 'District Champion'
         elif qual_out is not None:
@@ -162,9 +163,9 @@ def _journey(team, matches):
         rec = _record(by_series.get(series.id, []), team.id)
         stages.append({
             **base, 'reached': True, 'is_start': idx == start_idx, 'note': None,
-            'series': series.id, 'series_name': series.name, 'rank': rank, 'teams': len(ranked),
+            'series': series.id, 'series_name': series.name, 'rank': rank, 'teams': ladder._entries(series).count(),
             'closed': closed, 'status': status, 'status_display': status_display,
-            'in_qualifying_position': bool(rank and rank <= quota and not closed),
+            'in_qualifying_position': bool(last and rank == 1 and not closed),
             'entry_type': entry_type, 'entry_display': entry_display, 'entered_from': entered_from,
             'registration': {'status': reg.status, 'submitted_at': reg.submitted_at.isoformat()} if reg else None,
             'qualified_to': ({'series': qual_out.target_series_id, 'series_name': qual_out.target_series.name,
@@ -195,7 +196,7 @@ def _achievements(journey, overall, best):
     for j in played:
         if j['status'] == 'qualified':
             out.append({'icon': 'qualified', 'title': f"Qualified from the {j['level_display']}",
-                        'detail': f"Finished #{j['qualified_to']['rank']} of {j['teams']} - moved on to {j['next_series_name']}"})
+                        'detail': f"Reached {j['points']} points - moved on to {j['next_series_name']}"})
         if j['closed'] and j['rank'] == 1 and j['status'] != 'champion':
             out.append({'icon': 'first', 'title': f"Topped the {j['level_display']} table", 'detail': j['series_name']})
         if j['played'] >= 3 and j['lost'] == 0 and j['won'] == j['played']:

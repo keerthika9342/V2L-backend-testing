@@ -91,7 +91,7 @@ def area_payload(series, team: Team) -> Optional[dict]:
     levels = ladder.AREA_LEVELS if is_area else LEVELS
     current_index = levels.index(entry.level) if entry.level in levels else 0
 
-    all_entries = list(ladder._entries(series))
+    all_entries = list(ladder.active_entries(series))
 
     def inside(level):
         if is_area:

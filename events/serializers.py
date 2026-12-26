@@ -1094,6 +1094,14 @@ class TournamentSeriesSerializer(serializers.ModelSerializer):
             prize_title = attrs.get('prize_title', getattr(self.instance, 'prize_title', ''))
             if prize_on and not (prize_title or '').strip():
                 raise serializers.ValidationError({'prize_title': 'Say what the prize / gift is, or switch the prize off.'})
+            area_level = attrs.get('hierarchy_level', getattr(self.instance, 'hierarchy_level', ''))
+            if area_level in ladder.AREA_LEVELS_ORDER:
+                if self.instance is None or 'top_rank_cutoff' in attrs:
+                    attrs['top_rank_cutoff'] = 4
+                if (self.instance is None or 'ticket_limit' in attrs) and attrs.get('ticket_limit', getattr(self.instance, 'ticket_limit', None)) is None:
+                    attrs['ticket_limit'] = ladder.AREA_TICKET_DEFAULT
+                if 'level_rules' in attrs:
+                    attrs['level_rules'] = dict(ladder.DEFAULT_TARGETS)
             if 'level_rules' in attrs:
                 current = ladder.targets_for(self.instance) if self.instance is not None else dict(ladder.DEFAULT_TARGETS)
                 try:
@@ -1120,6 +1128,15 @@ class TournamentSeriesSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {'detail': 'The Tamil Nadu top four is finalized. Points settings are locked — reopen the tournament first.'})
         return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if ladder.is_area(instance):
+            data['top_rank_cutoff'] = ladder.top_cutoff(instance)
+            data['ticket_limit'] = ladder.ticket_limit_for(instance)
+            data['level_rules'] = [{'level': level, 'target_points': target}
+                                   for level, target in ladder.targets_for(instance).items()]
+        return data
 
     @transaction.atomic
     def create(self, validated_data):

@@ -17,10 +17,9 @@ The flow, all on top of the points-ladder engine in ``ladder.py``:
    must lie inside the tournament's place;
 3. admin approves -> the team gets a ``LadderEntry`` at the tournament's level (rejects -> nothing);
 4. matches: teams challenge each other (``ladder.create_challenge``) or the admin fixes a match;
-   results award ladder points exactly as before, but nobody is promoted automatically;
-5. admin qualifies the tournament -> the top ``qualification_count`` teams are registered (approved) in
-   the tournament of the NEXT level that covers their place (created on demand), each recorded once in
-   ``TournamentQualification``.  The tournament is then closed.  State level closes with the top four.
+   results award ladder points and promote each eligible team immediately;
+5. at 10/20/30 cumulative points each team is approved in its next area tournament and recorded once
+   in ``TournamentQualification``. Admin may close the source; District retains champion finalization.
 
 A series with an empty ``hierarchy_level`` is still the old one-ladder-for-everything tournament.
 """
@@ -116,6 +115,8 @@ def _check_open(series):
 
 @transaction.atomic
 def register_team(series, team: Team, actor) -> TournamentTeamRegistration:
+    ladder.lock_area_event(series)
+    series.refresh_from_db()
     _check_open(series)
     if team.event_id != series.event_id:
         raise LevelError('This team belongs to a different game.')
@@ -165,6 +166,8 @@ def _add_entry(series, team, source=None):
 
 @transaction.atomic
 def review_registration(reg_id: int, admin, approve: bool) -> TournamentTeamRegistration:
+    reg_series = TournamentTeamRegistration.objects.get(pk=reg_id).series
+    ladder.lock_area_event(reg_series)
     reg = TournamentTeamRegistration.objects.select_for_update(of=('self',)).select_related(
         'series', 'team__team_leader').get(pk=reg_id)
     series = reg.series
@@ -195,6 +198,8 @@ def review_registration(reg_id: int, admin, approve: bool) -> TournamentTeamRegi
 @transaction.atomic
 def create_match(series, team_a: Team, team_b: Team, admin, *, date=None, time=None, venue='') -> Match:
     """Admin fixes a match between two approved teams of the same tournament."""
+    ladder.lock_area_event(series)
+    series = TournamentSeries.objects.select_for_update().get(pk=series.pk)
     _check_open(series)
     if team_a.id == team_b.id:
         raise LevelError('A team cannot play itself.', 'self')
@@ -203,6 +208,8 @@ def create_match(series, team_a: Team, team_b: Team, admin, *, date=None, time=N
         if team.id not in entries:
             raise LevelError(f'"{team.name}" is not an approved team of this tournament.', 'not_joined')
     for team in (team_a, team_b):
+        if ladder.is_promoted(entries[team.id]):
+            raise LevelError(f'"{team.name}" has moved to the next level.', 'promoted')
         if ladder.has_unplayed_match(series, team.id):
             raise LevelError(f'"{team.name}" already has a match waiting to be played.', 'busy')
     event = series.event
@@ -226,6 +233,10 @@ def next_series_for(series, village, *, create=True):
     upcoming = next_area_level(series.hierarchy_level)
     if upcoming is None:
         return None
+    # Serialize next-pool discovery across feeder tournaments of the same event.
+    if create:
+        from .models import Event
+        Event.objects.select_for_update().get(pk=series.event_id)
     if series.next_series_id and series.next_series.hierarchy_level == upcoming and covers(series.next_series, village):
         return series.next_series
     attrs = {}
@@ -233,14 +244,15 @@ def next_series_for(series, village, *, create=True):
     lookup = {'event': series.event, 'ladder_enabled': True, 'hierarchy_level': upcoming,
               **({'stage': STAGE_INITIAL} if upcoming == 'district' else {}),
               **{k: v for k, v in attrs.items() if v is not None}}
-    found = TournamentSeries.objects.filter(**lookup).order_by('-id').first()
+    candidates = TournamentSeries.objects.filter(**lookup).order_by('-id')
+    found = candidates.filter(finalized_at__isnull=True).first() or candidates.first()
     if found or not create:
         return found
     place = getattr(attrs[PLACE_FIELD[upcoming]], 'name')
     new = TournamentSeries.objects.create(
         event=series.event, name=f'{place} {ladder.level_label(upcoming)} Tournament',
         ladder_enabled=True, hierarchy_level=upcoming, overs=series.overs, tournament_level=series.tournament_level,
-        top_rank_cutoff=series.top_rank_cutoff, ticket_limit=series.ticket_limit,
+        top_rank_cutoff=ladder.top_cutoff(series), ticket_limit=ladder.ticket_limit_for(series),
         upset_multiplier=series.upset_multiplier, rematch_cooldown_days=series.rematch_cooldown_days,
         challenge_expiry_hours=series.challenge_expiry_hours, points_for_win=series.points_for_win,
         points_for_tie=series.points_for_tie, points_for_no_result=series.points_for_no_result,
@@ -252,8 +264,68 @@ def next_series_for(series, village, *, create=True):
 
 
 @transaction.atomic
+def promote_ready(series, source_match=None):
+    """Move each eligible team independently. Source records remain as history."""
+    ladder.lock_area_event(series)
+    series = TournamentSeries.objects.select_for_update().get(pk=series.pk)
+    threshold = ladder.AREA_PROMOTION_TARGETS.get(series.hierarchy_level)
+    if threshold is None or series.finalized_at:
+        return []
+    ranked = ladder.rank_entries(ladder.active_entries(series))
+    out = []
+    for rank, entry in enumerate(ranked, start=1):
+        if entry.points < threshold or ladder.has_unplayed_match(series, entry.team_id):
+            continue
+        # The source series lock makes this operation idempotent. Lock the entry
+        # before changing its points/history (and before refunding tickets).
+        entry = LadderEntry.objects.select_for_update().get(pk=entry.pk)
+        if entry.qualified_at is not None:
+            continue
+        target = next_series_for(series, entry.village)
+        if target is None or target.finalized_at:
+            # Keep the earned points; the admin can retry after opening the target.
+            continue
+        moved_at = timezone.now()
+        move, created = TournamentQualification.objects.get_or_create(
+            source_series=series, target_series=target, team=entry.team,
+            defaults={'source_rank': rank, 'source_match': source_match if source_match and
+                      entry.team_id in (source_match.team_a_id, source_match.team_b_id) else None})
+        if not created:
+            continue
+        TournamentTeamRegistration.objects.update_or_create(
+            series=target, team=entry.team,
+            defaults={'status': TournamentTeamRegistration.STATUS_APPROVED,
+                      'reviewed_at': moved_at, 'reviewed_by': None})
+        destination = _add_entry(target, entry.team, source=series.id)
+        destination = LadderEntry.objects.select_for_update().get(pk=destination.pk)
+        # Preserve any already-recorded local points for an admin wildcard entry.
+        destination.points += entry.points
+        destination.history = list(destination.history) + [
+            {'event': 'points_carried', 'from': series.id, 'points': entry.points, 'at': moved_at.isoformat()}]
+        destination.save(update_fields=['points', 'history'])
+        entry.qualified_at = moved_at
+        entry.history = list(entry.history) + [{'event': 'qualified', 'to': target.id,
+                                                'rank': rank, 'points': entry.points, 'at': moved_at.isoformat()}]
+        entry.save(update_fields=['qualified_at', 'history'])
+        series.next_series = target
+        series.save(update_fields=['next_series'])
+        ladder._close_pending_for_team(series, entry.team_id, 'promoted',
+                                       f'{entry.team.name} moved up to {ladder.level_label(target.hierarchy_level)}.')
+        ladder._notify(entry.team.team_leader, ladder.Notification.TYPE_EVENT_CHALLENGE_APPROVED,
+                       'Your team moved up!',
+                       f'"{entry.team.name}" reached {entry.points} points and moved to "{target.name}".')
+        out.append({'team': entry.team_id, 'team_name': entry.team.name, 'rank': rank,
+                    'points': entry.points, 'target_series': target.id})
+        # Rare large point awards may meet more than one cumulative threshold.
+        if target.hierarchy_level in ladder.AREA_PROMOTION_TARGETS and destination.points >= ladder.AREA_PROMOTION_TARGETS[target.hierarchy_level]:
+            promote_ready(target)
+    return out
+
+
+@transaction.atomic
 def qualify(series, admin) -> dict:
     """Close a level tournament and send its best teams to the next level (District: crown the winners)."""
+    ladder.lock_area_event(series)
     locked = TournamentSeries.objects.select_for_update().get(pk=series.pk)
     if not is_level_series(locked):
         raise LevelError('This is not a level tournament.')
@@ -261,10 +333,25 @@ def qualify(series, admin) -> dict:
         raise LevelError('This tournament is already closed.', 'finalized')
     if Match.objects.filter(series=locked, status__in=[Match.STATUS_SCHEDULED, Match.STATUS_LIVE]).exists():
         raise LevelError('Finish (or cancel) the matches that are still waiting to be played first.', 'open_matches')
+    if locked.hierarchy_level in ladder.AREA_PROMOTION_TARGETS:
+        promoted = promote_ready(locked)
+        locked.refresh_from_db()
+        if ladder.active_entries(locked).filter(points__gte=ladder.AREA_PROMOTION_TARGETS[locked.hierarchy_level]).exists():
+            raise LevelError('An eligible team could not move to the next level. Check the destination tournament.', 'promotion_pending')
+        for entry in ladder.active_entries(locked):
+            ladder._close_pending_for_team(locked, entry.team_id, 'cancelled', 'Tournament closed.')
+        # Closing is explicit; it never awards a place to a below-target team.
+        locked.finalized_at, locked.finalized_by = timezone.now(), admin
+        locked.save(update_fields=['finalized_at', 'finalized_by'])
+        return {'closed': True, 'next_series': locked.next_series_id,
+                'next_series_name': locked.next_series.name if locked.next_series_id else None,
+                'qualified': promoted}
     ranked = ladder.rank_entries(ladder._entries(locked))
     if not ranked:
         raise LevelError('No approved team is in this tournament yet.', 'empty')
     final = is_championship_final(locked)                  # District Level: only the winner (champion)
+    if final and lower_levels_open(locked).exists():
+        raise LevelError('Close all feeder levels before crowning the District Champion.', 'lower_levels_open')
     chosen = ranked[:1] if final else ranked[:max(1, locked.qualification_count)]
     if not any(e.played for e in chosen):
         raise LevelError('No match has been played yet, so nobody can qualify.', 'no_results')
@@ -332,14 +419,14 @@ def round_robin_complete(series) -> bool:
 
 
 def maybe_auto_qualify(series):
-    """Automatic qualification from the real results: once a level tournament's round robin is complete - and every
-    tournament that feeds it has already closed - it is closed and its Top 4 move on (District: the champion is
-    crowned).  Does nothing (and never raises) while the table is still open; the admin can still close a tournament
-    by hand with the Finalize button."""
+    """Automatically crown the District champion after its round robin and feeder closure.
+    The first three levels promote each team on points, not by round robin completion."""
     if not AUTO_QUALIFY:
         return None
     try:
         series = TournamentSeries.objects.get(pk=series.pk)
+        if series.hierarchy_level in ladder.AREA_PROMOTION_TARGETS:
+            return None  # individual points-based promotion is handled when results are recorded
         if not is_level_series(series) or series.finalized_at or not round_robin_complete(series):
             return None
         if lower_levels_open(series).exists():

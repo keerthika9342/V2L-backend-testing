@@ -784,16 +784,19 @@ class LevelTournamentTests(LadderBase):
         entry = client_for(b.team_leader).get(f'{API}/tournament-series/{sid}/ladder/entry/?team={b.id}').data
         self.assertEqual(entry['entry']['location']['village'], 'Tondiarpet Part II')
         self.assertEqual({o['team_name'] for o in entry['opponents']}, {'A', 'C', 'A2'})
-        # qualify: top 2 go to the TALUK level tournament of the same taluk (created on demand)
+        # A pending match prevents admin closure. Only teams reaching 10 points promote.
         res = client_for(self.admin).post(f'{API}/tournament-series/{sid}/finalize/')
         self.assertEqual(res.status_code, 400)       # the A vs A2 match is still waiting
         m = Match.objects.get(series_id=sid, team_b=same)
+        LadderEntry.objects.filter(series_id=sid, team=a).update(points=8)
         complete_match(m, 140, 80)
+        self.assertTrue(LadderEntry.objects.get(series_id=sid, team=a).qualified_at)
         res = client_for(self.admin).post(f'{API}/tournament-series/{sid}/finalize/')
         self.assertEqual(res.status_code, 200, res.data)
         nxt = TournamentSeries.objects.get(pk=res.data['next_series'])
         self.assertEqual((nxt.hierarchy_level, nxt.taluk_id), ('taluk', self.v1.taluk_id))
-        self.assertEqual(LadderEntry.objects.filter(series=nxt).count(), 2)
+        self.assertEqual(LadderEntry.objects.filter(series=nxt).count(), 1)
+        self.assertEqual(LadderEntry.objects.get(series=nxt, team=a).points, 10)
         self.assertEqual(client_for(self.admin).post(f'{API}/tournament-series/{sid}/finalize/').status_code, 400)  # idempotent
         self.assertEqual(self.reg(sid, c).status_code, 400)                          # closed
 
@@ -807,23 +810,25 @@ class LevelTournamentTests(LadderBase):
         return res
 
     def test_chain_up_to_the_district_whose_winner_is_champion(self):
-        """Village -> Taluk -> Revenue Division -> District, every step through a finalized points table."""
+        """Village -> Taluk -> Revenue Division -> District, by cumulative points."""
         sid = self.create('village', taluk=self.v1.taluk_id).data['id']
         a, b = self.leader_team('A', self.v1), self.leader_team('B', self.v2)
         for t in (a, b):
             self.assertEqual(self.reg(sid, t).status_code, 201)
         self.approve_all(sid)
-        res = self.play_and_finalize(sid, a, b)
+        LadderEntry.objects.filter(series_id=sid).update(points=9)
+        res = self.play_and_finalize(sid, a, b, (120, 120))
         taluk_t = TournamentSeries.objects.get(pk=res.data['next_series'])
         self.assertEqual((taluk_t.hierarchy_level, taluk_t.taluk_id), ('taluk', self.v1.taluk_id))
         self.assertEqual(client_for(self.admin).get(f'{API}/tournament-series/{sid}/').data['competition_status_display'],
                          'Qualified for next stage')
         self.assertEqual(LadderEntry.objects.filter(series=taluk_t).count(), 2)
-        res = self.play_and_finalize(taluk_t.id, a, b)
+        LadderEntry.objects.filter(series=taluk_t).update(points=19)
+        res = self.play_and_finalize(taluk_t.id, a, b, (120, 120))
         div = TournamentSeries.objects.get(pk=res.data['next_series'])
         self.assertEqual(div.hierarchy_level, 'revenue_division')
         self.assertEqual(LadderEntry.objects.filter(series=div).count(), 2)
-        TournamentSeries.objects.filter(pk=div.id).update(qualification_count=1)
+        LadderEntry.objects.filter(series=div, team=a).update(points=28)
         res = self.play_and_finalize(div.id, a, b, (150, 90))
         dist = TournamentSeries.objects.get(pk=res.data['next_series'])
         self.assertEqual((dist.hierarchy_level, dist.district_id), ('district', self.v1.taluk.revenue_division.district_id))
@@ -869,8 +874,9 @@ class LevelTournamentTests(LadderBase):
                 self.assertEqual(self.reg(sid, t).status_code, 201)
             self.approve_all(sid)
         self.assertEqual(self.reg(s2, a).status_code, 400)                           # wrong taluk
-        t1 = self.play_and_finalize(s1, a, b).data['next_series']
-        t2 = self.play_and_finalize(s2, z1, z2).data['next_series']
+        LadderEntry.objects.filter(series_id__in=[s1, s2]).update(points=9)
+        t1 = self.play_and_finalize(s1, a, b, (120, 120)).data['next_series']
+        t2 = self.play_and_finalize(s2, z1, z2, (120, 120)).data['next_series']
         self.assertNotEqual(t1, t2)                                                  # one Taluk tournament per taluk
         data = client_for(self.admin).get(f'{API}/tournament-series/{t1}/ladder/standings/?level=taluk').data
         rows = [r for lvl in data['levels'] for pool in lvl['pools'] for r in pool['teams']]
